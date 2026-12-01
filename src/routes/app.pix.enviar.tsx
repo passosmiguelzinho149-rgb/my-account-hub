@@ -26,6 +26,8 @@ export const Route = createFileRoute("/app/pix/enviar")({
         property: "og:description",
         content: "Envie Pix por chave ou copia e cola, com confirmação e agendamento.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: EnviarPix,
@@ -46,7 +48,9 @@ function EnviarPix() {
   const [scheduledFor, setScheduledFor] = useState("");
   const [error, setError] = useState<string | null>(null);
   /** Quando preenchido, a tela mostra a confirmação antes de concluir. */
-  const [pending, setPending] = useState<{ payee: PixParty; value: number } | null>(null);\n  const [sending, setSending] = useState(false);\n  const [confirmError, setConfirmError] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ payee: PixParty; value: number } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
 
   const review = () => {
     setError(null);

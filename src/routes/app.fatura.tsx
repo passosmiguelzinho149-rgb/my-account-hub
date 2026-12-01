@@ -5,8 +5,19 @@ import { SubHeader } from "@/components/app/SubHeader";
 import { useBank } from "@/lib/bank";
 import { formatBRL } from "@/lib/mock-data";
 
-export const Route = createFileRoute("/app/fatura")({ head: () => ({ meta: [{ title: "Fatura do cartão — Bradesco Empresas" }] }), component: FaturaScreen });
-const monthLabel = (value: string) => { const [year, month] = value.split("-").map(Number); return new Date(year, month - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }); };
+export const Route = createFileRoute("/app/fatura")({ head: () => ({ meta: [
+  { title: "Fatura do cartão — Bradesco Empresas" },
+  { name: "description", content: "Consulte as compras e o total da fatura por mês." },
+  { property: "og:title", content: "Fatura do cartão — Bradesco Empresas" },
+  { property: "og:description", content: "Consulte as compras e o total da fatura por mês." },
+  { property: "og:type", content: "website" },
+  { name: "twitter:card", content: "summary" },
+] }), component: FaturaScreen });
+const monthLabel = (value: string) => {
+  const [year, month] = value.split("-").map(Number);
+  if (year === undefined || month === undefined || !Number.isFinite(year) || !Number.isFinite(month)) return "—";
+  return new Date(year, month - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+};
 function FaturaScreen() {
   const { transactions, cards } = useBank();
   const [month, setMonth] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; });

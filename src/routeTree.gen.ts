@@ -15,11 +15,11 @@ import { Route as RecuperarAcessoRouteImport } from './routes/recuperar-acesso'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppAgendamentosRouteImport } from './routes/app.agendamentos'
 import { Route as AppCartoesRouteImport } from './routes/app.cartoes'
-import { Route as AppFaturaRouteImport } from './routes/app.fatura'
 import { Route as AppChatRouteImport } from './routes/app.chat'
 import { Route as AppComprovantesRouteImport } from './routes/app.comprovantes'
 import { Route as AppCreditoRouteImport } from './routes/app.credito'
 import { Route as AppExtratoRouteImport } from './routes/app.extrato'
+import { Route as AppFaturaRouteImport } from './routes/app.fatura'
 import { Route as AppFavorecidosRouteImport } from './routes/app.favorecidos'
 import { Route as AppInvestimentosRouteImport } from './routes/app.investimentos'
 import { Route as AppNotasFiscaisRouteImport } from './routes/app.notas-fiscais'
@@ -76,11 +76,6 @@ const AppCartoesRoute = AppCartoesRouteImport.update({
   path: '/cartoes',
   getParentRoute: () => AppRoute,
 } as any)
-const AppFaturaRoute = AppFaturaRouteImport.update({
-  id: '/fatura',
-  path: '/fatura',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppChatRoute = AppChatRouteImport.update({
   id: '/chat',
   path: '/chat',
@@ -99,6 +94,11 @@ const AppCreditoRoute = AppCreditoRouteImport.update({
 const AppExtratoRoute = AppExtratoRouteImport.update({
   id: '/extrato',
   path: '/extrato',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFaturaRoute = AppFaturaRouteImport.update({
+  id: '/fatura',
+  path: '/fatura',
   getParentRoute: () => AppRoute,
 } as any)
 const AppFavorecidosRoute = AppFavorecidosRouteImport.update({
@@ -233,11 +233,11 @@ export interface FileRoutesByFullPath {
   '/recuperar-acesso': typeof RecuperarAcessoRoute
   '/app/agendamentos': typeof AppAgendamentosRoute
   '/app/cartoes': typeof AppCartoesRoute
-  '/app/fatura': typeof AppFaturaRoute
   '/app/chat': typeof AppChatRoute
   '/app/comprovantes': typeof AppComprovantesRoute
   '/app/credito': typeof AppCreditoRoute
   '/app/extrato': typeof AppExtratoRoute
+  '/app/fatura': typeof AppFaturaRoute
   '/app/favorecidos': typeof AppFavorecidosRoute
   '/app/investimentos': typeof AppInvestimentosRoute
   '/app/notas-fiscais': typeof AppNotasFiscaisRoute
@@ -270,11 +270,11 @@ export interface FileRoutesByTo {
   '/recuperar-acesso': typeof RecuperarAcessoRoute
   '/app/agendamentos': typeof AppAgendamentosRoute
   '/app/cartoes': typeof AppCartoesRoute
-  '/app/fatura': typeof AppFaturaRoute
   '/app/chat': typeof AppChatRoute
   '/app/comprovantes': typeof AppComprovantesRoute
   '/app/credito': typeof AppCreditoRoute
   '/app/extrato': typeof AppExtratoRoute
+  '/app/fatura': typeof AppFaturaRoute
   '/app/favorecidos': typeof AppFavorecidosRoute
   '/app/investimentos': typeof AppInvestimentosRoute
   '/app/notas-fiscais': typeof AppNotasFiscaisRoute
@@ -308,11 +308,11 @@ export interface FileRoutesById {
   '/recuperar-acesso': typeof RecuperarAcessoRoute
   '/app/agendamentos': typeof AppAgendamentosRoute
   '/app/cartoes': typeof AppCartoesRoute
-  '/app/fatura': typeof AppFaturaRoute
   '/app/chat': typeof AppChatRoute
   '/app/comprovantes': typeof AppComprovantesRoute
   '/app/credito': typeof AppCreditoRoute
   '/app/extrato': typeof AppExtratoRoute
+  '/app/fatura': typeof AppFaturaRoute
   '/app/favorecidos': typeof AppFavorecidosRoute
   '/app/investimentos': typeof AppInvestimentosRoute
   '/app/notas-fiscais': typeof AppNotasFiscaisRoute
@@ -352,6 +352,7 @@ export interface FileRouteTypes {
     | '/app/comprovantes'
     | '/app/credito'
     | '/app/extrato'
+    | '/app/fatura'
     | '/app/favorecidos'
     | '/app/investimentos'
     | '/app/notas-fiscais'
@@ -388,6 +389,7 @@ export interface FileRouteTypes {
     | '/app/comprovantes'
     | '/app/credito'
     | '/app/extrato'
+    | '/app/fatura'
     | '/app/favorecidos'
     | '/app/investimentos'
     | '/app/notas-fiscais'
@@ -424,6 +426,7 @@ export interface FileRouteTypes {
     | '/app/comprovantes'
     | '/app/credito'
     | '/app/extrato'
+    | '/app/fatura'
     | '/app/favorecidos'
     | '/app/investimentos'
     | '/app/notas-fiscais'
@@ -502,13 +505,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCartoesRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/fatura': {
-      id: '/app/fatura'
-      path: '/fatura'
-      fullPath: '/app/fatura'
-      preLoaderRoute: typeof AppFaturaRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/app/chat': {
       id: '/app/chat'
       path: '/chat'
@@ -535,6 +531,13 @@ declare module '@tanstack/react-router' {
       path: '/extrato'
       fullPath: '/app/extrato'
       preLoaderRoute: typeof AppExtratoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/fatura': {
+      id: '/app/fatura'
+      path: '/fatura'
+      fullPath: '/app/fatura'
+      preLoaderRoute: typeof AppFaturaRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/favorecidos': {
@@ -739,11 +742,11 @@ const AppPixRouteWithChildren =
 interface AppRouteChildren {
   AppAgendamentosRoute: typeof AppAgendamentosRoute
   AppCartoesRoute: typeof AppCartoesRoute
-  AppFaturaRoute: typeof AppFaturaRoute
   AppChatRoute: typeof AppChatRoute
   AppComprovantesRoute: typeof AppComprovantesRoute
   AppCreditoRoute: typeof AppCreditoRoute
   AppExtratoRoute: typeof AppExtratoRoute
+  AppFaturaRoute: typeof AppFaturaRoute
   AppFavorecidosRoute: typeof AppFavorecidosRoute
   AppInvestimentosRoute: typeof AppInvestimentosRoute
   AppNotasFiscaisRoute: typeof AppNotasFiscaisRoute
@@ -769,11 +772,11 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAgendamentosRoute: AppAgendamentosRoute,
   AppCartoesRoute: AppCartoesRoute,
-  AppFaturaRoute: AppFaturaRoute,
   AppChatRoute: AppChatRoute,
   AppComprovantesRoute: AppComprovantesRoute,
   AppCreditoRoute: AppCreditoRoute,
   AppExtratoRoute: AppExtratoRoute,
+  AppFaturaRoute: AppFaturaRoute,
   AppFavorecidosRoute: AppFavorecidosRoute,
   AppInvestimentosRoute: AppInvestimentosRoute,
   AppNotasFiscaisRoute: AppNotasFiscaisRoute,

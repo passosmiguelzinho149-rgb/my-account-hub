@@ -6,7 +6,14 @@ import { ErrorNote, Field, PrimaryButton } from "@/components/app/OpKit";
 import { setCardLimit, toggleCardBlock, useBank, type Card } from "@/lib/bank";
 import { formatBRL } from "@/lib/mock-data";
 
-export const Route = createFileRoute("/app/cartoes")({ head: () => ({ meta: [{ title: "Cartões — Bradesco Empresas" }] }), component: CartoesScreen });
+export const Route = createFileRoute("/app/cartoes")({ head: () => ({ meta: [
+  { title: "Cartões — Bradesco Empresas" },
+  { name: "description", content: "Consulte seus cartões, limites e faturas no aplicativo Empresas." },
+  { property: "og:title", content: "Cartões — Bradesco Empresas" },
+  { property: "og:description", content: "Consulte seus cartões, limites e faturas no aplicativo Empresas." },
+  { property: "og:type", content: "website" },
+  { name: "twitter:card", content: "summary" },
+] }), component: CartoesScreen });
 
 const demoNumbers = ["5321 6600 1234 5678", "5488 2100 9876 4321"] as const;
 function CartoesScreen() {
@@ -20,7 +27,7 @@ function CartoesScreen() {
   const [limitInput, setLimitInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   if (!physical) return <><SubHeader title="Cartões" compactActions /><main className="p-5 text-sm text-muted-foreground">Nenhum cartão cadastrado.</main></>;
-  const numberFor = (c: Card) => demoNumbers[Math.max(0, cards.findIndex((item) => item.id === c.id)) % demoNumbers.length];
+  const numberFor = (c: Card) => demoNumbers[Math.max(0, cards.findIndex((item) => item.id === c.id)) % demoNumbers.length] ?? demoNumbers[0];
   const saveLimit = () => {
     const value = Number(limitInput.replace(/\\./g, "").replace(",", "."));
     if (!Number.isFinite(value) || value <= 0) { setError("Informe um limite válido."); return; }
