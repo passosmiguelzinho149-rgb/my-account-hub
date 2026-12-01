@@ -85,6 +85,9 @@ function HomeScreen() {
           </div>
 
           <div className="px-5 pb-8 pt-4">
+            <div className="mb-3 inline-flex rounded-full border border-white/30 bg-black/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-[.12em] text-white">
+              Ambiente de demonstração · Dados fictícios
+            </div>
             <h1 className="text-[19px] font-semibold leading-tight uppercase">Olá, {account.holder}</h1>
             <p className="mt-2 text-[14px] leading-snug text-white/95">{account.company}</p>
             <p className="mt-2 text-[14px] leading-snug text-white/90">CNPJ: {account.cnpj}</p>
