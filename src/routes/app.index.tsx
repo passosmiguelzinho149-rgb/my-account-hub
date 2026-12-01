@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Barcode, Bell, ChevronRight, CircleHelp, Diamond, Eye, EyeOff, QrCode } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import pixMulher from "@/assets/pix-mulher.jpg.jpg";
+import pixMulher from "@/assets/pix-mulher-crop.svg";
 import { account, formatBRL } from "@/lib/mock-data";
 import { useBank, useBalance } from "@/lib/bank";
 import { useSession } from "@/lib/session";
