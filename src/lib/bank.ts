@@ -25,7 +25,7 @@ export type TxCategory =
   | "investimento"
   | "emprestimo";
 
-export type TxStatus = "Concluído" | "Agendado" | "Aguardando pagamento" | "Cancelado";
+export type TxStatus = "Concluído" | "Em análise" | "Agendado" | "Aguardando pagamento" | "Cancelado";
 
 export interface Receipt {
   /** Linhas exibidas no comprovante, na ordem. */
@@ -213,9 +213,51 @@ function ministrySimulationEntries(): Tx[] {
   ];
 }
 
+/** Pix em análise: já saíram do disponível e ficam bloqueados até a conclusão. */
+export const ANALYSIS_PIX_IDS = [
+  "sim-pix-analysis-20261201-0918",
+  "sim-pix-analysis-20261201-0932",
+] as const;
+
+function analysisEntries(): Tx[] {
+  const make = (id: string, time: string, counterpart: string, amount: number): Tx => {
+    const createdAt = new Date(time).toISOString();
+    return {
+      id,
+      category: "pix",
+      kind: "out",
+      status: "Em análise",
+      title: "PIX ENVIADO",
+      counterpart,
+      amount,
+      createdAt,
+      description: "Pix em análise. O valor fica bloqueado até a conclusão.",
+      channel: "App Empresas",
+      receipt: {
+        authentication: buildAuthentication(),
+        e2e: buildEndToEndId(new Date(time)),
+        rows: [
+          { label: "Situação", value: "Em análise" },
+          { label: "Data e hora", value: formatDateTime(createdAt) },
+          { label: "Valor", value: formatBRL(amount) },
+          { label: "Descrição", value: "PIX ENVIADO" },
+          { label: "Origem/Destino", value: counterpart },
+          { label: "Canal", value: "App Empresas" },
+        ],
+      },
+    };
+  };
+
+  return [
+    make("sim-pix-analysis-20261201-0918", "2026-12-01T09:18:00-04:00", "MARIA AUXILIADORA DE OLIVEIRA", 5_795_202),
+    make("sim-pix-analysis-20261201-0932", "2026-12-01T09:32:00-04:00", "JOSÉ MARIA GOMES PEIXOTO", 4_130_637),
+  ];
+}
+
 function initialState(): BankState {
   return {
     transactions: [
+      ...analysisEntries(),
       ...ministrySimulationEntries(),
       seedTxAt("2026-06-18T10:32:00-04:00", {
         category: "pix",
@@ -453,6 +495,18 @@ export function getState(): BankState {
       stateChanged = true;
     }
 
+    // Garante os dois Pix em análise também em instalações que já têm dados salvos.
+    const missingAnalysis = analysisEntries().filter(
+      (seed) => !cache!.transactions.some((item) => item.id === seed.id),
+    );
+    if (missingAnalysis.length > 0) {
+      cache = {
+        ...cache!,
+        transactions: [...missingAnalysis, ...cache!.transactions],
+      };
+      stateChanged = true;
+    }
+
     const seededBeneficiaries = initialState().beneficiaries;
     const existing = new Map(cache!.beneficiaries.map((item) => [item.id, item]));
     const seededIds = new Set(seededBeneficiaries.map((item) => item.id));
@@ -516,21 +570,38 @@ export function useBank(): BankState {
   return useSyncExternalStore(subscribe, getState, getState);
 }
 
-/** Saldo-base fictício do protótipo, reduzido pelos dois lançamentos simulados. */
+/** Saldo-base fictício do protótipo, reduzido pelos lançamentos simulados e pelos Pix em análise. */
 const OPENING_BALANCE = 131_994_807.05;
 
+const SIMULATED_DEBIT_IDS = new Set<string>([
+  "sim-minfaz-20261109-0945",
+  "sim-minfaz-20261109-1020",
+  ...ANALYSIS_PIX_IDS,
+]);
+
 export function computeBalance(state: BankState): number {
-  const simulatedDebits = state.transactions
-    .filter((tx) =>
-      tx.status === "Concluído" &&
-      (tx.id === "sim-minfaz-20261109-0945" || tx.id === "sim-minfaz-20261109-1020"),
-    )
+  const debits = state.transactions
+    .filter((tx) => tx.status !== "Cancelado" && SIMULATED_DEBIT_IDS.has(tx.id))
     .reduce((total, tx) => total + tx.amount, 0);
-  return Number((OPENING_BALANCE - simulatedDebits).toFixed(2));
+  return Number((OPENING_BALANCE - debits).toFixed(2));
+}
+
+/** Total bloqueado em Pix em análise. */
+export function computeBlocked(state: BankState): number {
+  return Number(
+    state.transactions
+      .filter((tx) => tx.status === "Em análise")
+      .reduce((total, tx) => total + tx.amount, 0)
+      .toFixed(2),
+  );
 }
 
 export function useBalance(): number {
   return computeBalance(useBank());
+}
+
+export function useBlocked(): number {
+  return computeBlocked(useBank());
 }
 
 export function resetApp(): void {
