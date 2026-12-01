@@ -64,15 +64,13 @@ function NotificationsScreen() {
                 <Bell className="mt-0.5 size-5 shrink-0 text-brand-red" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-semibold">Pix agendado — em análise</p>
+                    <p className="font-semibold text-brand-red">Pix</p>
                     <span className="text-xs text-muted-foreground">{alert.time}</span>
                   </div>
-                  <p className="mt-1 text-sm text-muted-foreground">Transferência Pix para {alert.name}</p>
-                  <p className="mt-1 text-base font-semibold">{formatBRL(alert.amount)}</p>
-                  <p className="mt-2 text-xs text-muted-foreground">01/12/2026 · Status ilustrativo: em análise</p>
-                  <p className="mt-2 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
-                    Simulação do protótipo. Este alerta não confirma uma transação ou análise bancária real.
+                  <p className="mt-2 text-sm leading-relaxed text-foreground">
+                    A transação de {formatBRL(alert.amount)} para {alert.name} está em análise. A gente te avisa por aqui se ela foi concluída ou não.
                   </p>
+                  <p className="mt-2 text-xs text-muted-foreground">01/12/2026 · Aviso simulado no protótipo</p>
                 </div>
               </div>
             </section>
