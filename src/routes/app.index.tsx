@@ -69,13 +69,13 @@ function HomeScreen() {
     <div className="relative min-h-full bg-[#f2f2f5] text-[#111111]" onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} onTouchCancel={handleTouchEnd}>
       <div aria-live="polite" className="pointer-events-none absolute inset-x-0 top-0 z-50 flex justify-center overflow-hidden transition-[height] duration-150" style={{ height: `${pullDistance}px` }}><div className="mt-2 flex h-9 items-center gap-2 rounded-full bg-white px-3 text-[12px] font-semibold text-[#2a2a7a] shadow-md"><span className={refreshing ? "animate-spin" : ""}>↻</span>{refreshing ? "Atualizando..." : pullDistance >= 52 ? "Solte para atualizar" : "Puxe para atualizar"}</div></div>
       <div className="transition-transform duration-150" style={{ transform: `translateY(${refreshing ? 54 : pullDistance}px)` }}>
-        <header className="bg-[linear-gradient(115deg,#2a2a7a_0%,#3b2e8f_100%)] text-white">
-          <div className="mobile-safe-top flex items-center justify-between gap-3 px-5 pb-3 pt-3">
+        <header className="bg-[linear-gradient(115deg,#292a91_0%,#43258e_52%,#b01867_100%)] text-white">
+          <div className="mobile-safe-top flex items-center justify-between gap-3 px-5 pb-4 pt-4">
             <div className="flex min-w-0 items-center gap-2">
-              <img src="/bradesco-symbol.svg?v=white-1" alt="" aria-hidden className="h-7 w-7 shrink-0 object-contain" />
+              <img src="/bradesco-symbol.svg?v=white-1" alt="" aria-hidden className="h-8 w-8 shrink-0 object-contain" />
               <div className="min-w-0 leading-none">
-                <span className="block text-[17px] font-bold tracking-[-.04em]">bradesco</span>
-                <span className="mt-1 block text-[9px] font-normal">empresas e negócios</span>
+                <span className="block text-[20px] font-bold tracking-[-.04em]">bradesco</span>
+                <span className="mt-1 block text-[10px] font-normal">empresas e negócios</span>
               </div>
             </div>
             <div className="flex items-center gap-1">
@@ -84,34 +84,34 @@ function HomeScreen() {
             </div>
           </div>
 
-          <div className="px-5 pb-6 pt-4">
-            <h1 className="text-[18px] font-semibold leading-tight">Olá, {account.holder}</h1>
-            <p className="mt-1 text-[12px] leading-snug text-white/95">{account.company}</p>
-            <p className="mt-1 text-[12px] leading-snug text-white/90">CNPJ: {account.cnpj}</p>
+          <div className="px-5 pb-8 pt-4">
+            <h1 className="text-[19px] font-semibold leading-tight uppercase">Olá, {account.holder}</h1>
+            <p className="mt-2 text-[14px] leading-snug text-white/95">{account.company}</p>
+            <p className="mt-2 text-[14px] leading-snug text-white/90">CNPJ: {account.cnpj}</p>
 
-            <section className="mt-4 rounded-2xl border border-white/10 bg-white/10 px-4 py-4 text-white shadow-sm">
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[12px] text-white/95">
+            <section className="mt-6 rounded-[22px] border border-white/15 bg-white/15 px-5 py-5 text-white shadow-sm backdrop-blur-sm">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[14px] text-white/95">
                 <span>Agência: <strong className="font-semibold">{account.branch}</strong></span>
                 <span>Conta: <strong className="font-semibold">{account.number}</strong></span>
               </div>
-              <p className="mt-4 text-[13px] text-white/90">Saldo disponível</p>
+              <p className="mt-6 text-[15px] text-white/90">Saldo disponível</p>
               <div className="mt-1 flex items-center justify-between gap-3">
-                <p className="min-w-0 break-words text-[25px] font-semibold leading-tight tabular-nums text-white">{balanceHidden ? hiddenValue : formatBRL(balance)}</p>
+                <p className="min-w-0 break-words text-[27px] font-semibold leading-tight tabular-nums text-white">{balanceHidden ? hiddenValue : formatBRL(balance)}</p>
                 <button type="button" onClick={toggleBalance} aria-label={balanceHidden ? "Mostrar saldo" : "Ocultar saldo"} aria-pressed={balanceHidden} className="grid size-9 shrink-0 place-items-center rounded-full text-white/95 hover:bg-white/10">
                   {balanceHidden ? <EyeOff className="size-5"/> : <Eye className="size-5"/>}
                 </button>
               </div>
-              <div className="mt-2 flex justify-end">
-                <Link to="/app/saldo" className="inline-flex items-center gap-1 text-[12px] font-medium text-white underline underline-offset-4">Ver detalhes <ChevronRight className="size-3.5"/></Link>
+              <div className="mt-1 flex justify-end">
+                <Link to="/app/saldo" className="inline-flex items-center gap-1 text-[14px] font-medium text-white underline underline-offset-4">Ver detalhes <ChevronRight className="size-3.5"/></Link>
               </div>
             </section>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[430px] space-y-6 px-4 pb-10 pt-4">
-          <section className="rounded-2xl border border-black/[.035] bg-white p-4 shadow-[0_2px_8px_rgba(20,25,50,.045)]">
+        <main className="mx-auto w-full max-w-[430px] space-y-7 px-4 pb-10 pt-6">
+          <section className="rounded-[24px] border border-black/[.035] bg-white p-5 shadow-[0_8px_20px_rgba(20,25,50,.08)]">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-[17px] font-semibold tracking-[-.02em]">Resumo diário</h2>
+              <h2 className="text-[19px] font-semibold tracking-[-.02em]">Resumo diário</h2>
               <span className="shrink-0 text-[11px] tabular-nums text-[#6e6e76]">{now.toLocaleDateString("pt-BR")}</span>
             </div>
             <dl className="mt-4 grid grid-cols-2">
