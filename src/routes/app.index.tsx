@@ -113,7 +113,6 @@ function HomeScreen() {
                 <Link to="/app/saldo" className="shrink-0 text-xs underline underline-offset-4">Ver detalhes</Link>
               </div>
             </section>
-            <p className="mt-3 text-xs text-primary-foreground/90">Protótipo independente · Sem operações bancárias reais</p>
           </div>
         </header>
 
