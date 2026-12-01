@@ -70,7 +70,7 @@ function NotificationsScreen() {
                   <p className="mt-2 text-sm leading-relaxed text-foreground">
                     A transação de {formatBRL(alert.amount)} para {alert.name} está em análise. A gente te avisa por aqui se ela foi concluída ou não.
                   </p>
-                  <p className="mt-2 text-xs text-muted-foreground">01/12/2026 · Aviso simulado no protótipo</p>
+                  <p className="mt-2 text-xs text-muted-foreground">01/12/2026 ·
                 </div>
               </div>
             </section>
