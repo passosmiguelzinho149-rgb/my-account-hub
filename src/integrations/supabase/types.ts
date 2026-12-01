@@ -22,6 +22,7 @@ export type Database = {
           quantidade: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           id?: string
@@ -63,6 +64,7 @@ export type Database = {
           user_id: string
           validade: string | null
         }
+        ComputedFields: never
         Insert: {
           apelido?: string | null
           bandeira?: string | null
@@ -115,6 +117,7 @@ export type Database = {
           tipo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           chave: string
           conta_id?: string | null
@@ -155,6 +158,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           conta_id?: string | null
           criado_em?: string
@@ -201,6 +205,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           cartao_id?: string | null
           categoria?: string | null
@@ -256,6 +261,7 @@ export type Database = {
           valor_carta: number
           valor_parcela: number
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           id?: string
@@ -290,6 +296,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cambio?: number
           criado_em?: string
@@ -322,6 +329,7 @@ export type Database = {
           tipo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           agencia?: string
           criado_em?: string
@@ -357,6 +365,7 @@ export type Database = {
           ultimo_acesso: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           dispositivo: string
@@ -393,6 +402,7 @@ export type Database = {
           valor_parcela: number
           valor_total: number
         }
+        ComputedFields: never
         Insert: {
           conta_id?: string | null
           contrato?: string | null
@@ -441,6 +451,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           cartao_id?: string | null
           criado_em?: string
@@ -485,6 +496,7 @@ export type Database = {
           tipo_chave: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           agencia?: string | null
           banco?: string | null
@@ -521,6 +533,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           categoria?: string | null
           criado_em?: string
@@ -555,6 +568,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           data?: string
           dispositivo?: string | null
@@ -587,6 +601,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           data_aplicacao?: string
@@ -622,6 +637,7 @@ export type Database = {
           valor_atual: number
           valor_meta: number
         }
+        ComputedFields: never
         Insert: {
           alerta?: string | null
           criado_em?: string
@@ -657,6 +673,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           cambio?: number | null
           conta_internacional_id?: string | null
@@ -701,6 +718,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           data?: string
@@ -740,6 +758,7 @@ export type Database = {
           titulo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           excluida?: boolean
@@ -772,6 +791,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           autorizado_em?: string | null
           criado_em?: string
@@ -804,6 +824,7 @@ export type Database = {
           tipo: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           compartilhado?: boolean
           criado_em?: string
@@ -851,6 +872,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           codigo_barras?: string | null
           comprovante?: string | null
@@ -900,6 +922,7 @@ export type Database = {
           valor: number
           vencimento: string | null
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           emprestimo_id: string
@@ -942,6 +965,7 @@ export type Database = {
           quantidade: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cashback?: number
           criado_em?: string
@@ -990,6 +1014,7 @@ export type Database = {
           user_id: string
           valor_total: number
         }
+        ComputedFields: never
         Insert: {
           cashback?: number
           criado_em?: string
@@ -1025,6 +1050,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           chave_destino?: string | null
           chave_pix_id?: string | null
@@ -1086,6 +1112,7 @@ export type Database = {
           nome: string
           preco: number
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           cashback?: number
@@ -1121,9 +1148,10 @@ export type Database = {
           foto_url: string | null
           id: string
           nome: string | null
-          preferencias: Json
+          preferencias: NonNullable<Json>
           telefone: string | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           cpf?: string | null
@@ -1134,7 +1162,7 @@ export type Database = {
           foto_url?: string | null
           id: string
           nome?: string | null
-          preferencias?: Json
+          preferencias?: NonNullable<Json>
           telefone?: string | null
         }
         Update: {
@@ -1147,7 +1175,7 @@ export type Database = {
           foto_url?: string | null
           id?: string
           nome?: string | null
-          preferencias?: Json
+          preferencias?: NonNullable<Json>
           telefone?: string | null
         }
         Relationships: []
@@ -1164,6 +1192,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           conta_id?: string | null
           criado_em?: string
@@ -1207,6 +1236,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           conta_id?: string | null
           criado_em?: string
@@ -1251,6 +1281,7 @@ export type Database = {
           vigencia_fim: string | null
           vigencia_inicio: string | null
         }
+        ComputedFields: never
         Insert: {
           apolice?: string | null
           cotacao?: number
@@ -1292,6 +1323,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           categoria: string
           comprovante?: string | null
@@ -1344,6 +1376,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           agencia_destino?: string | null
           banco_destino?: string | null
