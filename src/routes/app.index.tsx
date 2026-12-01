@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Bell, ChevronRight, FileQuestion, Eye, EyeOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import pixMulher from "@/assets/pix-mulher-crop.svg";
+import pixMulher from "@/assets/pix-mulher-enquadrada.webp.asset.json";
 import { account, formatBRL } from "@/lib/mock-data";
 import { useBank, useBalance } from "@/lib/bank";
 import { useSession } from "@/lib/session";
@@ -140,7 +140,7 @@ function HomeScreen() {
             <h2 className="mb-3 px-1 text-lg font-bold ">Soluções para sua empresa</h2>
             <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <Link to="/app/pix" className="flex h-[148px] w-full shrink-0 snap-start overflow-hidden rounded-lg bg-card shadow-card">
-                <img src={pixMulher} alt="Pessoa utilizando o Pix" className="h-full w-[43%] shrink-0 object-cover object-center" loading="eager"/>
+                <img src={pixMulher.url} alt="Pessoa utilizando o Pix" width={314} height={217} className="h-full w-[43%] shrink-0 bg-muted object-contain object-center" loading="eager"/>
                 <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-3">
                   <span className="text-[17px] font-bold text-foreground">Pix</span>
                   <span className="text-[12px] leading-snug text-muted-foreground">Pague, receba e transfira a qualquer hora do dia.</span>
