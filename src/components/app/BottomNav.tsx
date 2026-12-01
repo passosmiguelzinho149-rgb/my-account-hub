@@ -26,7 +26,7 @@ export function BottomNav() {
           </li>
         ))}
       </ul>
-      <div className="h-1" aria-hidden />
+      <p className="pb-1 text-center text-[8px] leading-none tracking-[0.08em] text-[#9a9aa2]">DEMONSTRAÇÃO · PROTÓTIPO</p>
     </nav>
   );
 }
