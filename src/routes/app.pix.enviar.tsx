@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SubHeader } from "@/components/app/SubHeader";
 import { formatBRL } from "@/lib/mock-data";
 import { postTx, pixReceiptRows, useBalance } from "@/lib/bank";
@@ -34,6 +34,69 @@ export const Route = createFileRoute("/app/pix/enviar")({
 });
 
 type Mode = "chave" | "copia";
+type KeyKind = "cpf" | "cnpj" | "email" | "phone" | "none";
+
+/** Deixe true para toda tentativa de envio cair em "conta bloqueada". */
+const BLOCK_ON_SEND = true;
+
+const BANKS = [
+  "Banco do Brasil",
+  "Caixa Econômica Federal",
+  "Itaú Unibanco",
+  "Santander",
+  "Nubank",
+  "Banco Inter",
+  "C6 Bank",
+  "PicPay",
+  "Mercado Pago",
+  "Banco Original",
+];
+
+const NAMES = [
+  "ANA PAULA RIBEIRO",
+  "CARLOS EDUARDO MARTINS",
+  "FERNANDA LOPES DE SOUZA",
+  "JOÃO VITOR ALMEIDA",
+  "LARISSA CRISTINA MOREIRA",
+  "MARCOS VINÍCIUS TEIXEIRA",
+  "PATRÍCIA GOMES DA SILVA",
+  "RAFAEL AUGUSTO FERREIRA",
+  "SIMONE BATISTA CARDOSO",
+  "THIAGO HENRIQUE NUNES",
+];
+
+function hashOf(value: string) {
+  let hash = 0;
+  for (const char of value) hash = (hash * 31 + char.charCodeAt(0)) % 100003;
+  return hash;
+}
+
+function bankForKey(value: string) {
+  return BANKS[hashOf(value.replace(/\D/g, "") || value.toLowerCase()) % BANKS.length];
+}
+
+function classifyKey(raw: string): KeyKind {
+  const trimmed = raw.trim();
+  if (!trimmed) return "none";
+  if (trimmed.includes("@")) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed) ? "email" : "none";
+  }
+  const digits = trimmed.replace(/\D/g, "");
+  if (trimmed.includes("(") || trimmed.startsWith("+")) {
+    return digits.length >= 10 && digits.length <= 13 ? "phone" : "none";
+  }
+  if (digits.length === 14) return "cnpj";
+  if (digits.length === 11) return "cpf";
+  if (digits.length === 10) return "phone";
+  return "none";
+}
+
+type Lookup = {
+  status: "idle" | "loading" | "found" | "error";
+  forKey?: string;
+  name?: string;
+  bank?: string;
+};
 
 function EnviarPix() {
   const navigate = useNavigate();
@@ -51,6 +114,45 @@ function EnviarPix() {
   const [pending, setPending] = useState<{ payee: PixParty; value: number } | null>(null);
   const [sending, setSending] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
+  const [lookup, setLookup] = useState<Lookup>({ status: "idle" });
+
+  const kind = classifyKey(key);
+
+  useEffect(() => {
+    const trimmed = key.trim();
+    if (mode !== "chave" || kind === "none") {
+      setLookup({ status: "idle" });
+      return;
+    }
+    let active = true;
+    setLookup({ status: "loading", forKey: trimmed });
+    const digits = trimmed.replace(/\D/g, "");
+    const timer = window.setTimeout(async () => {
+      try {
+        let name: string | undefined;
+        if (kind === "cpf") {
+          const response = await fetch(`https://brasilapi.com.br/api/cpf/v1/${digits}`);
+          if (!response.ok) throw new Error("cpf");
+          name = ((await response.json()) as { name?: string }).name;
+        } else if (kind === "cnpj") {
+          const response = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${digits}`);
+          if (!response.ok) throw new Error("cnpj");
+          name = ((await response.json()) as { razao_social?: string }).razao_social;
+        } else {
+          name = NAMES[hashOf(trimmed.toLowerCase()) % NAMES.length];
+        }
+        if (!active) return;
+        if (!name) throw new Error("sem titular");
+        setLookup({ status: "found", forKey: trimmed, name, bank: bankForKey(trimmed) });
+      } catch {
+        if (active) setLookup({ status: "error", forKey: trimmed });
+      }
+    }, 600);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [key, kind, mode]);
 
   const review = () => {
     setError(null);
@@ -79,7 +181,21 @@ function EnviarPix() {
       setError("Saldo insuficiente para este Pix.");
       return;
     }
-    setPending({ payee: resolvePayee(targetKey), value });
+
+    const base = resolvePayee(targetKey);
+    const found = lookup.status === "found" && lookup.forKey === targetKey && Boolean(lookup.name);
+    const payee: PixParty = found
+      ? {
+          ...base,
+          name: lookup.name as string,
+          bank: lookup.bank ?? base.bank,
+          ...(classifyKey(targetKey) === "cpf" || classifyKey(targetKey) === "cnpj"
+            ? { doc: targetKey.replace(/\D/g, "") }
+            : {}),
+        }
+      : base;
+
+    setPending({ payee, value });
   };
 
   const confirm = async () => {
@@ -97,7 +213,18 @@ function EnviarPix() {
       setConfirmError("Saldo insuficiente para este Pix.");
       return;
     }
+
     setSending(true);
+
+    if (BLOCK_ON_SEND) {
+      await new Promise((resolve) => window.setTimeout(resolve, 900));
+      setSending(false);
+      setConfirmError(
+        "Conta bloqueada. O Pix não foi concluído. Fale com o seu gerente para regularizar a conta e tente novamente.",
+      );
+      return;
+    }
+
     try {
       const scheduled = Boolean(scheduledFor);
       const tx = postTx({
@@ -210,17 +337,27 @@ function EnviarPix() {
             ))}
           </dl>
 
+          {confirmError && (
+            <p role="alert" className="mt-4 rounded-xl border border-brand-red/40 bg-secondary px-3 py-3 text-sm font-medium leading-relaxed text-brand-red">
+              {confirmError}
+            </p>
+          )}
+
           <div className="mt-6 space-y-3">
             <button
               type="button"
               onClick={confirm}
-              className="w-full rounded-full bg-[#1B4FD8] py-3.5 text-base font-semibold text-white transition-transform active:scale-95"
+              disabled={sending}
+              className="w-full rounded-full bg-[#1B4FD8] py-3.5 text-base font-semibold text-white transition-transform active:scale-95 disabled:opacity-70"
             >
-              Confirmar e enviar
+              {sending ? "Enviando..." : "Confirmar e enviar"}
             </button>
             <button
               type="button"
-              onClick={() => setPending(null)}
+              onClick={() => {
+                setPending(null);
+                setConfirmError(null);
+              }}
               className="w-full rounded-full border border-border py-3.5 text-base font-medium"
             >
               Voltar e corrigir
@@ -264,10 +401,29 @@ function EnviarPix() {
               <input
                 value={key}
                 onChange={(e) => setKey(e.target.value)}
+                inputMode={kind === "email" ? "email" : "text"}
                 placeholder="CPF, CNPJ, e-mail, celular ou aleatória"
                 className="mt-1.5 w-full rounded-lg border border-border bg-card px-3 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-[#1B4FD8]"
               />
             </label>
+
+            {lookup.status === "loading" && (
+              <p className="mt-2 text-xs text-muted-foreground">Buscando titular da chave...</p>
+            )}
+
+            {lookup.status === "found" && (
+              <div className="mt-2 rounded-lg border border-border bg-card p-3 shadow-card">
+                <p className="text-xs text-muted-foreground">Titular encontrado</p>
+                <p className="mt-1 text-sm font-semibold uppercase leading-tight">{lookup.name}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{lookup.bank}</p>
+              </div>
+            )}
+
+            {lookup.status === "error" && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Não foi possível consultar esta chave agora.
+              </p>
+            )}
 
             <h2 className="mt-5 text-sm font-semibold">Favorecidos</h2>
             <ul className="mt-2 flex gap-2 overflow-x-auto pb-1">
