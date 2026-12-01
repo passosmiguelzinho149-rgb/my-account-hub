@@ -23,6 +23,21 @@ export const Route = createFileRoute("/app/notificacoes")({
   component: NotificationsScreen,
 });
 
+const simulatedAnalysisAlerts = [
+  {
+    id: "sim-pix-analysis-20261201-0918",
+    time: "09:18",
+    name: "MARIA AUXILIADORA DE OLIVEIRA",
+    amount: 5_795_202,
+  },
+  {
+    id: "sim-pix-analysis-20261201-0932",
+    time: "09:32",
+    name: "JOSÉ MARIA GOMES PEIXOTO",
+    amount: 4_130_637,
+  },
+];
+
 function NotificationsScreen() {
   const { notifications } = useBank();
   const [patriciaVisible, setPatriciaVisible] = useState(true);
@@ -42,6 +57,28 @@ function NotificationsScreen() {
           Marcar todas como lidas
         </button>
 
+        <div className="mt-4 space-y-3">
+          {simulatedAnalysisAlerts.map((alert) => (
+            <section key={alert.id} className="rounded-xl border border-primary/40 bg-card p-4 shadow-card">
+              <div className="flex items-start gap-3">
+                <Bell className="mt-0.5 size-5 shrink-0 text-brand-red" aria-hidden />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-semibold">Pix agendado — em análise</p>
+                    <span className="text-xs text-muted-foreground">{alert.time}</span>
+                  </div>
+                  <p className="mt-1 text-sm text-muted-foreground">Transferência Pix para {alert.name}</p>
+                  <p className="mt-1 text-base font-semibold">{formatBRL(alert.amount)}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">01/12/2026 · Status ilustrativo: em análise</p>
+                  <p className="mt-2 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+                    Simulação do protótipo. Este alerta não confirma uma transação ou análise bancária real.
+                  </p>
+                </div>
+              </div>
+            </section>
+          ))}
+        </div>
+
         {patriciaVisible && (
           <section className={`mt-4 rounded-xl border bg-card p-4 shadow-card ${patriciaRead ? "border-border" : "border-primary/40"}`}>
             <div className="flex items-start gap-3">
@@ -49,7 +86,6 @@ function NotificationsScreen() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <p className="font-semibold">Pix recebido</p>
-                  
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">Você recebeu {formatBRL(7_018_585)} de PATRICIA RODRIGUES.</p>
                 <p className="mt-2 text-xs text-muted-foreground">19/09/2026 às 11:35:00</p>
