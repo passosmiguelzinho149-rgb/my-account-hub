@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bell, CheckCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { SubHeader } from "@/components/app/SubHeader";
@@ -70,7 +70,10 @@ function NotificationsScreen() {
                   <p className="mt-2 text-sm leading-relaxed text-foreground">
                     A transação de {formatBRL(alert.amount)} para {alert.name} está em análise. A gente te avisa por aqui se ela foi concluída ou não.
                   </p>
-                  <p className="mt-2 text-xs text-muted-foreground">01/12/2026</p>
+                  <Link to="/app/chat" className="mt-2 inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline">
+                    Saiba mais
+                  </Link>
+                  <p className="mt-3 text-xs text-muted-foreground">01/12/2026</p>
                 </div>
               </div>
             </section>
