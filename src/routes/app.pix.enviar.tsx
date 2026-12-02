@@ -12,6 +12,7 @@ import {
   type PixParty,
 } from "@/lib/pix";
 import { cn } from "@/lib/utils";
+import { sendAsaasPixTransfer } from "@/lib/asaas.functions";
 
 export const Route = createFileRoute("/app/pix/enviar")({
   head: () => ({
@@ -34,10 +35,7 @@ export const Route = createFileRoute("/app/pix/enviar")({
 });
 
 type Mode = "chave" | "copia";
-type KeyKind = "cpf" | "cnpj" | "email" | "phone" | "none";
-
-/** Deixe true para toda tentativa de envio cair em "conta bloqueada". */
-const BLOCK_ON_SEND = true;
+type KeyKind = "cpf" | "cnpj" | "email" | "phone" | "evp" | "none";
 
 const BANKS = [
   "Banco do Brasil",
@@ -78,6 +76,7 @@ function bankForKey(value: string) {
 function classifyKey(raw: string): KeyKind {
   const trimmed = raw.trim();
   if (!trimmed) return "none";
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmed)) return "evp";
   if (trimmed.includes("@")) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed) ? "email" : "none";
   }
@@ -114,13 +113,14 @@ function EnviarPix() {
   const [pending, setPending] = useState<{ payee: PixParty; value: number } | null>(null);
   const [sending, setSending] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
+  const [confirmationPassword, setConfirmationPassword] = useState("");
   const [lookup, setLookup] = useState<Lookup>({ status: "idle" });
 
   const kind = classifyKey(key);
 
   useEffect(() => {
     const trimmed = key.trim();
-    if (mode !== "chave" || kind === "none") {
+    if (mode !== "chave" || kind === "none" || kind === "evp") {
       setLookup({ status: "idle" });
       return;
     }
@@ -177,11 +177,6 @@ function EnviarPix() {
       setError("Informe um valor maior que zero.");
       return;
     }
-    if (!scheduledFor && value > balance) {
-      setError("Saldo insuficiente para este Pix.");
-      return;
-    }
-
     const base = resolvePayee(targetKey);
     const found = lookup.status === "found" && lookup.forKey === targetKey && Boolean(lookup.name);
     const payee: PixParty = found
@@ -209,46 +204,62 @@ function EnviarPix() {
       setConfirmError("A data do agendamento é inválida. Escolha outra data.");
       return;
     }
-    if (!scheduledFor && pending.value > balance) {
-      setConfirmError("Saldo insuficiente para este Pix.");
+    const keyType =
+      classifyKey(pending.payee.key ?? "") === "cpf" ? "CPF" :
+      classifyKey(pending.payee.key ?? "") === "cnpj" ? "CNPJ" :
+      classifyKey(pending.payee.key ?? "") === "email" ? "EMAIL" :
+      classifyKey(pending.payee.key ?? "") === "phone" ? "PHONE" :
+      classifyKey(pending.payee.key ?? "") === "evp" ? "EVP" : null;
+    if (!keyType) {
+      setConfirmError("Não foi possível identificar o tipo da chave Pix. Confira a chave.");
+      return;
+    }
+    if (!confirmationPassword) {
+      setConfirmError("Informe sua senha de confirmação para autorizar o Pix.");
       return;
     }
 
     setSending(true);
-
-    if (BLOCK_ON_SEND) {
-      await new Promise((resolve) => window.setTimeout(resolve, 900));
-      setSending(false);
-      setConfirmError(
-        "Conta bloqueada. O Pix não foi concluído. Fale com o seu gerente para regularizar a conta e tente novamente.",
-      );
-      return;
-    }
-
     try {
       const scheduled = Boolean(scheduledFor);
+      const transfer = await sendAsaasPixTransfer({
+        data: {
+          confirmationPassword,
+          value: pending.value,
+          pixAddressKey: pending.payee.key ?? "",
+          pixAddressKeyType: keyType,
+          ...(description.trim() ? { description: description.trim() } : {}),
+          ...(scheduledFor ? { scheduleDate: scheduledFor } : {}),
+        },
+      });
+      const completed = transfer.status === "DONE";
+      const status = completed ? "Concluído" : scheduled ? "Agendado" : "Em análise";
       const tx = postTx({
         category: "pix",
         kind: "out",
-        title: scheduled ? "PIX AGENDADO" : "PIX ENVIADO",
-        counterpart: `PARA: ${pending.payee.name}`,
+        title: scheduled ? "PIX AGENDADO" : completed ? "PIX ENVIADO" : "PIX SOLICITADO",
+        counterpart: `PARA: CHAVE PIX ${pending.payee.key ?? ""}`,
         amount: pending.value,
-        channel: mode === "copia" ? "Pix copia e cola" : "Pix chave",
-        status: scheduled ? "Agendado" : "Concluído",
-        pix: true,
+        channel: "Asaas — Pix",
+        status,
         ...(scheduledFor ? { scheduledFor: new Date(`${scheduledFor}T12:00:00`).toISOString() } : {}),
         ...(description.trim() ? { description: description.trim() } : {}),
-        extraRows: pixReceiptRows(pending.payee),
+        extraRows: [
+          { label: "Chave Pix", value: pending.payee.key ?? "" },
+          { label: "ID da transferência Asaas", value: transfer.id },
+          { label: "Status informado pelo Asaas", value: transfer.status ?? "Pendente de confirmação" },
+        ],
         notify: {
           kind: "pix",
-          title: scheduled ? "Pix agendado" : "Pix enviado",
-          body: `${formatBRL(pending.value)} para ${pending.payee.name}.`,
+          title: scheduled ? "Pix agendado" : completed ? "Pix enviado" : "Pix solicitado",
+          body: `${formatBRL(pending.value)} para a chave ${pending.payee.key ?? ""}.`,
         },
       });
+      setConfirmationPassword("");
       await navigate({ to: "/app/comprovante/$id", params: { id: tx.id }, replace: true });
     } catch (err) {
-      console.error("Falha ao concluir Pix demonstrativo:", err);
-      setConfirmError("Não foi possível concluir esta operação. Confira os dados e tente novamente.");
+      console.error("Falha ao solicitar transferência Pix pelo Asaas:", err);
+      setConfirmError(err instanceof Error ? err.message : "Não foi possível solicitar o Pix. Confira os dados e tente novamente.");
       setSending(false);
     }
   };
@@ -317,17 +328,10 @@ function EnviarPix() {
 
           <dl className="mt-5 divide-y divide-border rounded-xl border border-border bg-card px-4 shadow-card">
             {[
-              { label: "Nome", value: pending.payee.name },
-              { label: "CPF/CNPJ", value: maskDoc(pending.payee.doc) },
-              { label: "Instituição", value: pending.payee.bank },
-              {
-                label: "Agência / Conta",
-                value: `${pending.payee.branch} / ${pending.payee.account}`,
-              },
-              { label: "Chave Pix", value: pending.payee.key ?? "—" },
+              { label: "Chave Pix de destino", value: pending.payee.key ?? "—" },
               ...(scheduledFor
                 ? [{ label: "Agendado para", value: new Date(scheduledFor).toLocaleDateString("pt-BR") }]
-                : []),
+                : [{ label: "Execução", value: "Assim que o Asaas processar" }]),
               ...(description.trim() ? [{ label: "Descrição", value: description.trim() }] : []),
             ].map((row) => (
               <div key={row.label} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 py-3">
@@ -336,6 +340,18 @@ function EnviarPix() {
               </div>
             ))}
           </dl>
+
+          <label className="mt-5 block">
+            <span className="text-sm font-medium">Senha de confirmação</span>
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={confirmationPassword}
+              onChange={(e) => setConfirmationPassword(e.target.value)}
+              placeholder="Digite sua senha secreta"
+              className="mt-1.5 w-full rounded-lg border border-border bg-card px-3 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-[#1B4FD8]"
+            />
+          </label>
 
           {confirmError && (
             <p role="alert" className="mt-4 rounded-xl border border-brand-red/40 bg-secondary px-3 py-3 text-sm font-medium leading-relaxed text-brand-red">
@@ -356,6 +372,7 @@ function EnviarPix() {
               type="button"
               onClick={() => {
                 setPending(null);
+                setConfirmationPassword("");
                 setConfirmError(null);
               }}
               className="w-full rounded-full border border-border py-3.5 text-base font-medium"
