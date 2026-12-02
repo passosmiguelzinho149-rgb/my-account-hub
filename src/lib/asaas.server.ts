@@ -1,3 +1,5 @@
+import { timingSafeEqual } from "node:crypto";
+
 // Server-only helpers for the Asaas Pix key API. The API key is read from the
 // ASAAS_API_KEY secret at call time and is never bundled into the browser.
 const ASAAS_BASE_URL = "https://api.asaas.com/v3";
@@ -57,8 +59,6 @@ export async function deleteAsaasPixKey(id: string): Promise<{ id: string; delet
   return { id: res.id ?? id, deleted: res.deleted ?? true };
 }
 
-
-import { timingSafeEqual } from "node:crypto";
 
 export type AsaasPixAddressKeyType = "CPF" | "CNPJ" | "EMAIL" | "PHONE" | "EVP";
 
@@ -122,13 +122,36 @@ export async function createAsaasPixTransfer(
   if (!Number.isFinite(input.value) || input.value <= 0) {
     throw new Error("Valor de transferência inválido.");
   }
-  if (!input.pixAddressKey.trim()) {
-    throw new Error("Informe uma chave Pix válida.");
+  const rawKey = input.pixAddressKey.trim();
+  let normalizedKey = rawKey;
+  if (input.pixAddressKeyType === "CPF" || input.pixAddressKeyType === "CNPJ") {
+    normalizedKey = rawKey.replace(/\D/g, "");
+    const expectedLength = input.pixAddressKeyType === "CPF" ? 11 : 14;
+    if (normalizedKey.length !== expectedLength) {
+      throw new Error("A chave CPF/CNPJ informada não tem o tamanho esperado.");
+    }
+  } else if (input.pixAddressKeyType === "PHONE") {
+    normalizedKey = rawKey.replace(/\D/g, "");
+    if (normalizedKey.length === 13 && normalizedKey.startsWith("55")) {
+      normalizedKey = normalizedKey.slice(2);
+    }
+    if (normalizedKey.length !== 11) {
+      throw new Error("A chave de celular deve conter DDD e 11 dígitos.");
+    }
+  } else if (input.pixAddressKeyType === "EMAIL") {
+    if (!/^[^\s@]+@[^\s@]+\\.[^\s@]{2,}$/.test(rawKey)) {
+      throw new Error("O e-mail informado não parece ser uma chave Pix válida.");
+    }
+  } else if (
+    input.pixAddressKeyType === "EVP" &&
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawKey)
+  ) {
+    throw new Error("A chave aleatória Pix informada é inválida.");
   }
 
   const body = {
     value: Number(input.value.toFixed(2)),
-    pixAddressKey: input.pixAddressKey.trim(),
+    pixAddressKey: normalizedKey,
     pixAddressKeyType: input.pixAddressKeyType,
     ...(input.description?.trim() ? { description: input.description.trim().slice(0, 255) } : {}),
     ...(input.scheduleDate ? { scheduleDate: input.scheduleDate } : {}),
