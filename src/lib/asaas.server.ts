@@ -62,6 +62,39 @@ export async function deleteAsaasPixKey(id: string): Promise<{ id: string; delet
 
 export type AsaasPixAddressKeyType = "CPF" | "CNPJ" | "EMAIL" | "PHONE" | "EVP";
 
+
+export interface AsaasPixHolder {
+  name: string;
+  bank: string;
+}
+
+/** Consulta titular e instituição diretamente no DICT por meio do Asaas. */
+export async function lookupAsaasPixHolder(
+  type: AsaasPixAddressKeyType,
+  key: string,
+): Promise<AsaasPixHolder> {
+  const params = new URLSearchParams({ type, key: key.trim() });
+  const result = await asaasRequest<{
+    owner?: { name?: string };
+    financialInstitution?: { name?: string; bank?: { name?: string } };
+    bank?: { name?: string };
+    ispbName?: string;
+  }>(`/pix/addressKeys/external?${params.toString()}`);
+
+  const name = result.owner?.name?.trim();
+  const bank = result.financialInstitution?.bank?.name?.trim()
+    || result.financialInstitution?.name?.trim()
+    || result.bank?.name?.trim()
+    || result.ispbName?.trim();
+
+  // Não devolver dados parciais: a interface só pode mostrar titularidade
+  // quando nome e instituição vierem confirmados pela consulta do Asaas.
+  if (!name || !bank) {
+    throw new Error("Não foi possível confirmar o titular, confira a chave.");
+  }
+  return { name, bank };
+}
+
 export interface AsaasPixTransferInput {
   confirmationPassword: string;
   value: number;
