@@ -2,10 +2,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SubHeader } from "@/components/app/SubHeader";
 import { formatBRL } from "@/lib/mock-data";
-import { postTx, pixReceiptRows, useBalance } from "@/lib/bank";
+import { postTx, useBalance } from "@/lib/bank";
 import {
   favorites,
-  maskDoc,
   parseAmount,
   parseBrCode,
   resolvePayee,
