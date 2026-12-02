@@ -1,3 +1,5 @@
+import { timingSafeEqual } from "node:crypto";
+
 // Server-only helpers for the Asaas Pix key API. The API key is read from the
 // ASAAS_API_KEY secret at call time and is never bundled into the browser.
 const ASAAS_BASE_URL = "https://api.asaas.com/v3";
@@ -57,8 +59,6 @@ export async function deleteAsaasPixKey(id: string): Promise<{ id: string; delet
   return { id: res.id ?? id, deleted: res.deleted ?? true };
 }
 
-
-import { timingSafeEqual } from "node:crypto";
 
 export type AsaasPixAddressKeyType = "CPF" | "CNPJ" | "EMAIL" | "PHONE" | "EVP";
 
