@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createAsaasRandomPixKey, deleteAsaasPixKey, listAsaasPixKeys } from "./asaas.server";
+import { createAsaasRandomPixKey, deleteAsaasPixKey, listAsaasPixKeys, lookupAsaasPixHolder } from "./asaas.server";
 
 /** Lista as chaves Pix da conta Asaas. */
 export const listPixKeys = createServerFn({ method: "GET" }).handler(async () => listAsaasPixKeys());
@@ -32,3 +32,12 @@ export const sendAsaasPixTransfer = createServerFn({ method: "POST" })
     const { createAsaasPixTransfer } = await import("./asaas.server");
     return createAsaasPixTransfer(data);
   });
+
+
+/** Consulta no Asaas o titular e a instituição vinculados a uma chave Pix externa. */
+export const lookupPixHolder = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({
+    key: z.string().trim().min(1).max(256),
+    type: z.enum(["CPF", "CNPJ", "EMAIL", "PHONE", "EVP"]),
+  }).parse(d))
+  .handler(async ({ data }) => lookupAsaasPixHolder(data.type, data.key));
