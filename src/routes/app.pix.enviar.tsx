@@ -95,7 +95,7 @@ type Lookup = {
   status: "idle" | "loading" | "found" | "error";
   forKey?: string;
   name?: string;
-  bank?: string;
+  bank?: string | undefined;
 };
 
 function EnviarPix() {
