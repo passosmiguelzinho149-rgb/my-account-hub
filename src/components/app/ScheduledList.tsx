@@ -5,12 +5,16 @@ import { useBank, type TxCategory } from "@/lib/bank";
 
 /**
  * Lista as operações agendadas (ainda não executadas) de uma categoria.
- * Usada em Transferências, Pagamentos e outras telas de operação.
+ * Agendamentos com data vencida saem da lista: eles já aparecem no extrato.
  */
 export function ScheduledList({ category }: { category: TxCategory }) {
   const { transactions } = useBank();
+  const startOfToday = new Date().setHours(0, 0, 0, 0);
   const scheduled = transactions.filter(
-    (tx) => tx.status === "Agendado" && tx.category === category,
+    (tx) =>
+      tx.status === "Agendado" &&
+      tx.category === category &&
+      (!tx.scheduledFor || new Date(tx.scheduledFor).getTime() >= startOfToday),
   );
   if (scheduled.length === 0) return null;
 
