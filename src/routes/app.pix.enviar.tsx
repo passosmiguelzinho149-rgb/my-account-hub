@@ -3,15 +3,9 @@ import { useEffect, useState } from "react";
 import { SubHeader } from "@/components/app/SubHeader";
 import { formatBRL } from "@/lib/mock-data";
 import { postTx, useBalance } from "@/lib/bank";
-import {
-  favorites,
-  parseAmount,
-  parseBrCode,
-  resolvePayee,
-  type PixParty,
-} from "@/lib/pix";
+import { favorites, parseAmount, parseBrCode } from "@/lib/pix";
 import { cn } from "@/lib/utils";
-import { sendAsaasPixTransfer } from "@/lib/asaas.functions";
+import { lookupPixHolder, sendAsaasPixTransfer } from "@/lib/asaas.functions";
 
 export const Route = createFileRoute("/app/pix/enviar")({
   head: () => ({
@@ -36,42 +30,6 @@ export const Route = createFileRoute("/app/pix/enviar")({
 type Mode = "chave" | "copia";
 type KeyKind = "cpf" | "cnpj" | "email" | "phone" | "evp" | "none";
 
-const BANKS = [
-  "Banco do Brasil",
-  "Caixa Econômica Federal",
-  "Itaú Unibanco",
-  "Santander",
-  "Nubank",
-  "Banco Inter",
-  "C6 Bank",
-  "PicPay",
-  "Mercado Pago",
-  "Banco Original",
-];
-
-const NAMES = [
-  "ANA PAULA RIBEIRO",
-  "CARLOS EDUARDO MARTINS",
-  "FERNANDA LOPES DE SOUZA",
-  "JOÃO VITOR ALMEIDA",
-  "LARISSA CRISTINA MOREIRA",
-  "MARCOS VINÍCIUS TEIXEIRA",
-  "PATRÍCIA GOMES DA SILVA",
-  "RAFAEL AUGUSTO FERREIRA",
-  "SIMONE BATISTA CARDOSO",
-  "THIAGO HENRIQUE NUNES",
-];
-
-function hashOf(value: string) {
-  let hash = 0;
-  for (const char of value) hash = (hash * 31 + char.charCodeAt(0)) % 100003;
-  return hash;
-}
-
-function bankForKey(value: string) {
-  return BANKS[hashOf(value.replace(/\D/g, "") || value.toLowerCase()) % BANKS.length];
-}
-
 function classifyKey(raw: string): KeyKind {
   const trimmed = raw.trim();
   if (!trimmed) return "none";
@@ -93,7 +51,7 @@ type Lookup = {
   status: "idle" | "loading" | "found" | "error";
   forKey?: string;
   name?: string;
-  bank?: string | undefined;
+  bank?: string;
 };
 
 function EnviarPix() {
@@ -109,7 +67,7 @@ function EnviarPix() {
   const [scheduledFor, setScheduledFor] = useState("");
   const [error, setError] = useState<string | null>(null);
   /** Quando preenchido, a tela mostra a confirmação antes de concluir. */
-  const [pending, setPending] = useState<{ payee: PixParty; value: number } | null>(null);
+  const [pending, setPending] = useState<{ payee: { key?: string }; value: number } | null>(null);
   const [sending, setSending] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [confirmationPassword, setConfirmationPassword] = useState("");
@@ -119,34 +77,26 @@ function EnviarPix() {
 
   useEffect(() => {
     const trimmed = key.trim();
-    if (mode !== "chave" || kind === "none" || kind === "evp") {
+    if (mode !== "chave" || kind === "none") {
       setLookup({ status: "idle" });
       return;
     }
     let active = true;
     setLookup({ status: "loading", forKey: trimmed });
-    const digits = trimmed.replace(/\D/g, "");
+    const type = kind === "cpf" ? "CPF" :
+      kind === "cnpj" ? "CNPJ" :
+      kind === "email" ? "EMAIL" :
+      kind === "phone" ? "PHONE" : "EVP";
     const timer = window.setTimeout(async () => {
       try {
-        let name: string | undefined;
-        if (kind === "cpf") {
-          const response = await fetch(`https://brasilapi.com.br/api/cpf/v1/${digits}`);
-          if (!response.ok) throw new Error("cpf");
-          name = ((await response.json()) as { name?: string }).name;
-        } else if (kind === "cnpj") {
-          const response = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${digits}`);
-          if (!response.ok) throw new Error("cnpj");
-          name = ((await response.json()) as { razao_social?: string }).razao_social;
-        } else {
-          name = NAMES[hashOf(trimmed.toLowerCase()) % NAMES.length];
-        }
+        const holder = await lookupPixHolder({ data: { key: trimmed, type } });
         if (!active) return;
-        if (!name) throw new Error("sem titular");
-        setLookup({ status: "found", forKey: trimmed, name, bank: bankForKey(trimmed) });
+        if (!holder.name?.trim() || !holder.bank?.trim()) throw new Error("unconfirmed");
+        setLookup({ status: "found", forKey: trimmed, name: holder.name, bank: holder.bank });
       } catch {
         if (active) setLookup({ status: "error", forKey: trimmed });
       }
-    }, 600);
+    }, 900);
     return () => {
       active = false;
       window.clearTimeout(timer);
@@ -176,19 +126,7 @@ function EnviarPix() {
       setError("Informe um valor maior que zero.");
       return;
     }
-    const base = resolvePayee(targetKey);
-    const found = lookup.status === "found" && lookup.forKey === targetKey && Boolean(lookup.name);
-    const payee: PixParty = found
-      ? {
-          ...base,
-          name: lookup.name as string,
-          bank: lookup.bank ?? base.bank,
-          ...(classifyKey(targetKey) === "cpf" || classifyKey(targetKey) === "cnpj"
-            ? { doc: targetKey.replace(/\D/g, "") }
-            : {}),
-        }
-      : base;
-
+    const payee = { key: targetKey };
     setPending({ payee, value });
   };
 
@@ -437,7 +375,7 @@ function EnviarPix() {
 
             {lookup.status === "error" && (
               <p className="mt-2 text-xs text-muted-foreground">
-                Não foi possível consultar esta chave agora.
+                Não foi possível confirmar o titular, confira a chave.
               </p>
             )}
 
