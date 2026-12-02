@@ -355,33 +355,34 @@ function initialState(): BankState {
       },
     ],
     beneficiaries: [
-      { id: "pix-local-23", name: "MARIA AUXILIADORA DE OLIVEIRA", doc: "000.000.000-00", bank: "Banco", branch: "0000", account: "CONTA-23" },
-      { id: "pix-local-7", name: "JOSÉ MARIA GOMES PEIXOTO", doc: "000.000.000-00", bank: "748 — Banco", branch: "0804", account: "CONTA-07" },
-      { id: "pix-local-24", name: "MARIA JOSE DE OLIVEIRA", doc: "000.000.000-00", bank: "Banco", branch: "0000", account: "CONTA-24" },
-      { id: "pix-local-6", name: "KATIANE DE OLIVEIRA", doc: "000.000.000-00", bank: "748 — Banco", branch: "0804", account: "CONTA-06" },
-      { id: "pix-local-3", name: "VIVIANI DE OLIVEIRA SOUZA", doc: "000.000.000-00", bank: "237 — Banco", branch: "1249", account: "CONTA-03" },
-      { id: "pix-local-12", name: "MOACIR GOMES DE OLIVEIRA", doc: "000.000.000-00", bank: "748 — Banco", branch: "0804", account: "CONTA-12" },
-      { id: "pix-local-8", name: "MARIA JOSE GOMES DE OLIVEIRA", doc: "000.000.000-00", bank: "748 — Banco", branch: "0804", account: "CONTA-08" },
-      { id: "pix-local-27", name: "JOSE RAUGI NETO", doc: "000.000.000-00", bank: "Banco", branch: "0000", account: "CONTA-27" },
-      { id: "pix-local-14", name: "VILSON VILMAR DE OLIVEIRA", doc: "000.000.000-00", bank: "748 — Banco", branch: "0804", account: "CONTA-14" },
-      { id: "pix-local-1", name: "TATIANE DE OLIVEIRA", doc: "000.000.000-00", bank: "237 — Banco", branch: "1249", account: "CONTA-01" },
-      { id: "pix-local-2", name: "CLEBER OLIVEIRA PASSOS", doc: "000.000.000-00", bank: "237 — Banco", branch: "1249", account: "CONTA-02" },
-      { id: "pix-local-4", name: "RODRIGO DE OLIVEIRA PEGO", doc: "000.000.000-00", bank: "104 — Banco", branch: "2086", account: "CONTA-04" },
-      { id: "pix-local-5", name: "CLEIDIANE DOS PASSOS OLIVEIRA", doc: "000.000.000-00", bank: "748 — Banco", branch: "0804", account: "CONTA-05" },
-      { id: "pix-local-9", name: "ELIANE PEGO DE OLIVEIRA", doc: "000.000.000-00", bank: "748 — Banco", branch: "0804", account: "CONTA-09" },
-      { id: "pix-local-10", name: "JOSIANE DE SOUSA PARANHOS SILVA", doc: "000.000.000-00", bank: "748 — Banco", branch: "0804", account: "CONTA-10" },
-      { id: "pix-local-11", name: "ADRIANO DE SOUZA PARANHOS", doc: "000.000.000-00", bank: "748 — Banco", branch: "0804", account: "CONTA-11" },
-      { id: "pix-local-13", name: "JUSTINIANO DE SOUZA PARANHOS", doc: "000.000.000-00", bank: "748 — Banco", branch: "0804", account: "CONTA-13" },
-      { id: "pix-local-15", name: "ROGÉRIO DE OLIVEIRA", doc: "000.000.000-00", bank: "748 — Banco", branch: "0804", account: "CONTA-15" },
-      { id: "pix-local-16", name: "WILLIAM PARANHOS DE OLIVEIRA", doc: "000.000.000-00", bank: "748 — Banco", branch: "0804", account: "CONTA-16" },
-      { id: "pix-local-17", name: "SOLANGE OLIVEIRA", doc: "000.000.000-00", bank: "748 — Banco", branch: "0804", account: "CONTA-17" },
-      { id: "pix-local-18", name: "YURI GABRYEL OLIVEIRA CARDOSO", doc: "000.000.000-00", bank: "748 — Banco", branch: "0804", account: "CONTA-18" },
-      { id: "pix-local-19", name: "JOSINE PARANHOS DE OLIVEIRA", doc: "000.000.000-00", bank: "208 — Banco", branch: "0020", account: "CONTA-19" },
-      { id: "pix-local-20", name: "YARA GABRIELLY OLIVEIRA CARDOSO", doc: "000.000.000-00", bank: "336 — Banco", branch: "0001", account: "CONTA-20" },
-      { id: "pix-local-21", name: "REGINALDO DE OLIVEIRA PEGO", doc: "000.000.000-00", bank: "341 — Banco", branch: "1360", account: "CONTA-21" },
-      { id: "pix-local-22", name: "GUILHERME DE OLIVEIRA PEGO", doc: "000.000.000-00", bank: "237 — Banco", branch: "1249", account: "CONTA-22" },
-      { id: "pix-local-25", name: "VALDINEI PARANHOS DE OLIVEIRA", doc: "000.000.000-00", bank: "Banco", branch: "0000", account: "CONTA-25" },
-      { id: "pix-local-26", name: "SABRINA OLIVEIRA DE FREITAS", doc: "000.000.000-00", bank: "Banco", branch: "0000", account: "CONTA-26" },
+      { id: "pix-local-23", name: "MARIA AUXILIADORA DE OLIVEIRA", doc: "481.868.301-97", bank: "341 — Itaú Unibanco S.A.", branch: "1360", account: "493884" },
+      { id: "pix-local-7", name: "JOSÉ MARIA GOMES PEIXOTO", doc: "488.486.381-04", bank: "748 — Banco Cooperativo Sicredi S.A.", branch: "0804", account: "16220507" },
+      { id: "pix-local-24", name: "MARIA JOSE DE OLIVEIRA", doc: "616.557.321-53", bank: "104 — Caixa Econômica Federal", branch: "2086", account: "7775012561" },
+      { id: "pix-local-6", name: "KATIANE DE OLIVEIRA", doc: "027.653.951-60", bank: "748 — Banco Cooperativo Sicredi S.A.", branch: "0804", account: "209730" },
+      { id: "pix-local-3", name: "VIVIANI DE OLIVEIRA SOUZA", doc: "029.695.741-01", bank: "237 — Banco Bradesco S.A.", branch: "1249", account: "CONTA-03" },
+      { id: "pix-local-12", name: "MOACIR GOMES DE OLIVEIRA", doc: "689.633.866-00", bank: "748 — Banco Cooperativo Sicredi S.A.", branch: "0804", account: "26074037" },
+      { id: "pix-local-8", name: "MARIA JOSE GOMES DE OLIVEIRA", doc: "689.633.786-91", bank: "748 — Banco Cooperativo Sicredi S.A.", branch: "0804", account: "25571118" },
+      { id: "pix-local-27", name: "JOSE RAUGI NETO", doc: "145.513.928-98", bank: "Banco", branch: "0000", account: "CONTA-27" },
+      { id: "pix-local-14", name: "VILSON VILMAR DE OLIVEIRA", doc: "880.639.681-15", bank: "748 — Banco Cooperativo Sicredi S.A.", branch: "0804", account: "26076560" },
+      { id: "pix-local-1", name: "TATIANE DE OLIVEIRA", doc: "024.307.841-22", bank: "237 — Banco Bradesco S.A.", branch: "1249", account: "CONTA-01" },
+      { id: "pix-local-28", name: "ADELSON DE OLIVEIRA", doc: "861.261.481-34", bank: "341 — Itaú Unibanco S.A.", branch: "1360", account: "992976" },
+      { id: "pix-local-2", name: "CLEBER OLIVEIRA PASSOS", doc: "061.151.391-98", bank: "237 — Banco Bradesco S.A.", branch: "1249", account: "CONTA-02" },
+      { id: "pix-local-4", name: "RODRIGO DE OLIVEIRA PEGO", doc: "048.943.441-06", bank: "104 — Caixa Econômica Federal", branch: "2086", account: "7838371865" },
+      { id: "pix-local-5", name: "CLEIDIANE DOS PASSOS OLIVEIRA", doc: "051.445.281-12", bank: "748 — Banco Cooperativo Sicredi S.A.", branch: "0804", account: "197118" },
+      { id: "pix-local-9", name: "ELIANE PEGO DE OLIVEIRA", doc: "060.108.681-30", bank: "748 — Banco Cooperativo Sicredi S.A.", branch: "0804", account: "25572700" },
+      { id: "pix-local-10", name: "JOSIANE DE SOUSA PARANHOS SILVA", doc: "024.269.531-01", bank: "748 — Banco Cooperativo Sicredi S.A.", branch: "0804", account: "26034515" },
+      { id: "pix-local-11", name: "ADRIANO DE SOUZA PARANHOS", doc: "010.224.321-25", bank: "748 — Banco Cooperativo Sicredi S.A.", branch: "0804", account: "26037930" },
+      { id: "pix-local-13", name: "JUSTINIANO DE SOUZA PARANHOS", doc: "017.904.301-35", bank: "748 — Banco Cooperativo Sicredi S.A.", branch: "0804", account: "26074568" },
+      { id: "pix-local-15", name: "ROGÉRIO DE OLIVEIRA", doc: "032.527.681-19", bank: "748 — Banco Cooperativo Sicredi S.A.", branch: "0804", account: "26077710" },
+      { id: "pix-local-16", name: "WILLIAM PARANHOS DE OLIVEIRA", doc: "057.208.461-74", bank: "748 — Banco Cooperativo Sicredi S.A.", branch: "0804", account: "26079829" },
+      { id: "pix-local-17", name: "SOLANGE OLIVEIRA", doc: "027.509.981-40", bank: "748 — Banco Cooperativo Sicredi S.A.", branch: "0804", account: "26081165" },
+      { id: "pix-local-18", name: "YURI GABRYEL OLIVEIRA CARDOSO", doc: "062.545.391-36", bank: "748 — Banco Cooperativo Sicredi S.A.", branch: "0804", account: "27117856" },
+      { id: "pix-local-19", name: "JOSINE PARANHOS DE OLIVEIRA", doc: "027.367.241-00", bank: "208 — Banco BTG Pactual S.A.", branch: "0020", account: "3853459" },
+      { id: "pix-local-20", name: "YARA GABRIELLY OLIVEIRA CARDOSO", doc: "062.545.111-26", bank: "336 — Banco C6 S.A.", branch: "0001", account: "271298529" },
+      { id: "pix-local-21", name: "REGINALDO DE OLIVEIRA PEGO", doc: "032.523.041-20", bank: "341 — Itaú Unibanco S.A.", branch: "1360", account: "246977" },
+      { id: "pix-local-22", name: "GUILHERME DE OLIVEIRA PEGO", doc: "049.987.951-12", bank: "237 — Banco Bradesco S.A.", branch: "1249", account: "597228" },
+      { id: "pix-local-25", name: "VALDINEI PARANHOS DE OLIVEIRA", doc: "040.949.951-02", bank: "Banco", branch: "0000", account: "CONTA-25" },
+      { id: "pix-local-26", name: "SABRINA OLIVEIRA DE FREITAS", doc: "061.151.081-28", bank: "Banco", branch: "0000", account: "CONTA-26" },
     ],
     pixKeys: [
       { id: "k1", type: "CNPJ", value: account.cnpj },
@@ -420,7 +421,7 @@ export function getState(): BankState {
     }
     if (!raw_ok(cache)) cache = initialState();
 
-    // Migração dos favorecidos cadastrados: garante que os 26 nomes
+    // Migração dos favorecidos cadastrados: garante que os nomes
     // configurados no app apareçam mesmo quando o navegador já tinha dados antigos.
     const refreshedPaymentName = "SECR. DA RECEITA FEDERAL";
     const refreshedPurchaseName = "PATRICIA RODRIGUES";
@@ -508,7 +509,6 @@ export function getState(): BankState {
     }
 
     const seededBeneficiaries = initialState().beneficiaries;
-    const existing = new Map(cache!.beneficiaries.map((item) => [item.id, item]));
     const seededIds = new Set(seededBeneficiaries.map((item) => item.id));
     const customBeneficiaries = cache!.beneficiaries.filter((item) => !seededIds.has(item.id));
     const mergedBeneficiaries = [
