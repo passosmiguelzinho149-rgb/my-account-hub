@@ -30,7 +30,15 @@ export const sendAsaasPixTransfer = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const { createAsaasPixTransfer } = await import("./asaas.server");
-    return createAsaasPixTransfer(data);
+    // exactOptionalPropertyTypes: só incluir as chaves opcionais quando existirem.
+    return createAsaasPixTransfer({
+      confirmationPassword: data.confirmationPassword,
+      value: data.value,
+      pixAddressKey: data.pixAddressKey,
+      pixAddressKeyType: data.pixAddressKeyType,
+      ...(data.description !== undefined ? { description: data.description } : {}),
+      ...(data.scheduleDate !== undefined ? { scheduleDate: data.scheduleDate } : {}),
+    });
   });
 
 
