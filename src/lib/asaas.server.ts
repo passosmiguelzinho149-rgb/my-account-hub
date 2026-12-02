@@ -125,13 +125,13 @@ export async function createAsaasPixTransfer(
   const rawKey = input.pixAddressKey.trim();
   let normalizedKey = rawKey;
   if (input.pixAddressKeyType === "CPF" || input.pixAddressKeyType === "CNPJ") {
-    normalizedKey = rawKey.replace(/\\D/g, "");
+    normalizedKey = rawKey.replace(/\D/g, "");
     const expectedLength = input.pixAddressKeyType === "CPF" ? 11 : 14;
     if (normalizedKey.length !== expectedLength) {
       throw new Error("A chave CPF/CNPJ informada não tem o tamanho esperado.");
     }
   } else if (input.pixAddressKeyType === "PHONE") {
-    normalizedKey = rawKey.replace(/\\D/g, "");
+    normalizedKey = rawKey.replace(/\D/g, "");
     if (normalizedKey.length === 13 && normalizedKey.startsWith("55")) {
       normalizedKey = normalizedKey.slice(2);
     }
@@ -139,7 +139,7 @@ export async function createAsaasPixTransfer(
       throw new Error("A chave de celular deve conter DDD e 11 dígitos.");
     }
   } else if (input.pixAddressKeyType === "EMAIL") {
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(rawKey)) {
+    if (!/^[^\s@]+@[^\s@]+\\.[^\s@]{2,}$/.test(rawKey)) {
       throw new Error("O e-mail informado não parece ser uma chave Pix válida.");
     }
   } else if (
