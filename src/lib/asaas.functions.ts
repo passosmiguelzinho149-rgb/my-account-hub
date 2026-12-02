@@ -25,7 +25,7 @@ export const sendAsaasPixTransfer = createServerFn({ method: "POST" })
       pixAddressKey: z.string().trim().min(1).max(256),
       pixAddressKeyType: z.enum(["CPF", "CNPJ", "EMAIL", "PHONE", "EVP"]),
       description: z.string().max(255).optional(),
-      scheduleDate: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).optional(),
+      scheduleDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     }).parse(d),
   )
   .handler(async ({ data }) => {
