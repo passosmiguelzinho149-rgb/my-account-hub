@@ -3,13 +3,7 @@ import { useEffect, useState } from "react";
 import { SubHeader } from "@/components/app/SubHeader";
 import { formatBRL } from "@/lib/mock-data";
 import { postTx, useBalance } from "@/lib/bank";
-import {
-  favorites,
-  parseAmount,
-  parseBrCode,
-  resolvePayee,
-  type PixParty,
-} from "@/lib/pix";
+import { favorites, parseAmount, parseBrCode } from "@/lib/pix";
 import { cn } from "@/lib/utils";
 import { lookupPixHolder, sendAsaasPixTransfer } from "@/lib/asaas.functions";
 
