@@ -1,8 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Barcode, CalendarDays, Percent, ReceiptText, UtilityPole } from "lucide-react";
+import { useEffect } from "react";
 import { SubHeader } from "@/components/app/SubHeader";
 import { formatBRL } from "@/lib/mock-data";
-import { postTx, useBank, type Beneficiary } from "@/lib/bank";
+import { postTx, settleScheduledTx, useBank, type Beneficiary } from "@/lib/bank";
 export const Route = createFileRoute("/app/agendamentos")({ component: Agendamentos });
 
 const amounts: Record<string, number> = {
@@ -33,6 +34,52 @@ function Agendamentos() {
   const navigate = useNavigate();
   const { beneficiaries, transactions } = useBank();
   const schedule = days(beneficiaries.length);
+  const today = key(new Date());
+
+  // Agendamentos que já chegaram na data saem da lista e viram transferência concluída.
+  useEffect(() => {
+    const full = days(beneficiaries.length);
+    const now = key(new Date());
+    beneficiaries.forEach((b, i) => {
+      const d = full[Math.floor(i / 2)];
+      if (!d || key(d) >= now) return;
+      const scheduled = key(d);
+      const amount = amounts[b.name] ?? 3000000;
+      const counterpart = `PARA: ${b.name}`;
+      const existing = transactions.find(
+        (t) =>
+          (t.counterpart === counterpart || t.counterpart === b.name) &&
+          t.amount === amount &&
+          t.kind === "out",
+      );
+      if (existing) {
+        if (existing.status === "Agendado") settleScheduledTx(existing.id);
+        return;
+      }
+      postTx({
+        category: "transferencia",
+        kind: "out",
+        title: "PIX ENVIADO",
+        counterpart,
+        amount,
+        channel: "App Empresas",
+        status: "Concluído",
+        scheduledFor: new Date(`${scheduled}T12:00:00`).toISOString(),
+        extraRows: [
+          { label: "Favorecido", value: b.name },
+          ...(b.doc && !b.doc.startsWith("000.000") ? [{ label: "CPF", value: b.doc }] : []),
+          { label: "Instituição", value: b.bank },
+          { label: "Agência", value: b.branch },
+          { label: "Conta", value: b.account },
+        ],
+        pix: true,
+      });
+    });
+  }, [beneficiaries, transactions]);
+
+  const rows = beneficiaries
+    .map((b, i) => ({ b, d: schedule[Math.floor(i / 2)] }))
+    .filter((row): row is { b: Beneficiary; d: Date } => Boolean(row.d) && key(row.d!) >= today);
 
   const openReceipt = (b: Beneficiary, date: Date | undefined) => {
     if (!date) return;
@@ -54,7 +101,8 @@ function Agendamentos() {
         t.counterpart === counterpart &&
         t.amount === amount &&
         t.scheduledFor?.startsWith(scheduled) &&
-        t.receipt.rows.some((r) => r.label === "Agência"),
+        t.receipt.rows.some((r) => r.label === "Agência") &&
+        Boolean(t.receipt.e2e),
     );
     if (!tx)
       tx = postTx({
@@ -67,6 +115,7 @@ function Agendamentos() {
         status: "Agendado",
         scheduledFor: new Date(`${scheduled}T12:00:00`).toISOString(),
         extraRows,
+        pix: true,
       });
     void navigate({ to: "/app/comprovante/$id", params: { id: tx.id } });
   };
@@ -116,15 +165,18 @@ function Agendamentos() {
               <p className="text-xs text-muted-foreground">Dezembro</p>
             </div>
           </div>
-          <ul className="mt-3 divide-y divide-border">
-            {beneficiaries.map((b, i) => {
-              const d = schedule[Math.floor(i / 2)];
-              return (
+          {rows.length === 0 ? (
+            <p className="py-6 text-sm text-muted-foreground">
+              Nenhuma transferência agendada.
+            </p>
+          ) : (
+            <ul className="mt-3 divide-y divide-border">
+              {rows.map(({ b, d }) => (
                 <li key={b.id} className="flex items-center justify-between gap-3 py-4">
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold">{b.name}</span>
                     <span className="mt-1 block text-xs text-muted-foreground">
-                      {d?.toLocaleDateString("pt-BR")} · Pix agendado
+                      {d.toLocaleDateString("pt-BR")} · Pix agendado
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
@@ -141,9 +193,9 @@ function Agendamentos() {
                     </button>
                   </span>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          )}
         </section>
       </main>
     </>
