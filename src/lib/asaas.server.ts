@@ -56,3 +56,91 @@ export async function deleteAsaasPixKey(id: string): Promise<{ id: string; delet
   );
   return { id: res.id ?? id, deleted: res.deleted ?? true };
 }
+
+
+import { timingSafeEqual } from "node:crypto";
+
+export type AsaasPixAddressKeyType = "CPF" | "CNPJ" | "EMAIL" | "PHONE" | "EVP";
+
+export interface AsaasPixTransferInput {
+  confirmationPassword: string;
+  value: number;
+  pixAddressKey: string;
+  pixAddressKeyType: AsaasPixAddressKeyType;
+  description?: string;
+  scheduleDate?: string;
+}
+
+export interface AsaasPixTransferResult {
+  id: string;
+  status?: string;
+  value: number;
+  pixAddressKey?: string;
+  pixAddressKeyType?: string;
+  scheduleDate?: string | null;
+  dateCreated?: string;
+}
+
+let failedConfirmationAttempts = 0;
+let confirmationBlockedUntil = 0;
+
+function verifyPixTransferPassword(supplied: string): void {
+  const expected = process.env["PIX_TRANSFER_CONFIRMATION_PASSWORD"];
+  if (!expected || expected.length < 20) {
+    throw new Error("A senha de confirmação de transferência ainda não foi configurada no servidor.");
+  }
+
+  if (Date.now() < confirmationBlockedUntil) {
+    throw new Error("Confirmações temporariamente bloqueadas. Tente novamente mais tarde.");
+  }
+
+  const suppliedBytes = Buffer.from(supplied, "utf8");
+  const expectedBytes = Buffer.from(expected, "utf8");
+  const matches =
+    suppliedBytes.length === expectedBytes.length &&
+    timingSafeEqual(suppliedBytes, expectedBytes);
+
+  if (!matches) {
+    failedConfirmationAttempts += 1;
+    if (failedConfirmationAttempts >= 5) {
+      failedConfirmationAttempts = 0;
+      confirmationBlockedUntil = Date.now() + 15 * 60 * 1000;
+    }
+    throw new Error("Senha de confirmação incorreta.");
+  }
+
+  failedConfirmationAttempts = 0;
+  confirmationBlockedUntil = 0;
+}
+
+/** Cria uma transferência Pix real somente após validar a senha no servidor. */
+export async function createAsaasPixTransfer(
+  input: AsaasPixTransferInput,
+): Promise<AsaasPixTransferResult> {
+  verifyPixTransferPassword(input.confirmationPassword);
+
+  if (!Number.isFinite(input.value) || input.value <= 0) {
+    throw new Error("Valor de transferência inválido.");
+  }
+  if (!input.pixAddressKey.trim()) {
+    throw new Error("Informe uma chave Pix válida.");
+  }
+
+  const body = {
+    value: Number(input.value.toFixed(2)),
+    pixAddressKey: input.pixAddressKey.trim(),
+    pixAddressKeyType: input.pixAddressKeyType,
+    ...(input.description?.trim() ? { description: input.description.trim().slice(0, 255) } : {}),
+    ...(input.scheduleDate ? { scheduleDate: input.scheduleDate } : {}),
+  };
+
+  const result = await asaasRequest<AsaasPixTransferResult>("/transfers", {
+    method: "POST",
+    body,
+  });
+
+  if (!result?.id) {
+    throw new Error("O Asaas não retornou o identificador da transferência.");
+  }
+  return result;
+}
