@@ -646,7 +646,9 @@ export function postTx(input: PostTxInput): Tx {
     ...(input.description ? { description: input.description } : {}),
     receipt: {
       authentication: buildAuthentication(),
-      ...(input.pix ? { e2e: buildEndToEndId(now) } : {}),
+      ...(input.pix
+        ? { e2e: buildEndToEndId(input.scheduledFor ? new Date(input.scheduledFor) : now) }
+        : {}),
       rows: [
         { label: "Situação", value: status },
         { label: "Data e hora", value: formatDateTime(now.toISOString()) },
@@ -695,6 +697,27 @@ export function cancelTx(id: string): void {
               ...t.receipt,
               rows: t.receipt.rows.map((r) =>
                 r.label === "Situação" ? { ...r, value: "Cancelado" } : r,
+              ),
+            },
+          }
+        : t,
+    ),
+  }));
+}
+
+/** Efetiva um agendamento que chegou na data: sai de pendente e vira concluído. */
+export function settleScheduledTx(id: string): void {
+  update((s) => ({
+    ...s,
+    transactions: s.transactions.map((t) =>
+      t.id === id
+        ? {
+            ...t,
+            status: "Concluído",
+            receipt: {
+              ...t.receipt,
+              rows: t.receipt.rows.map((r) =>
+                r.label === "Situação" ? { ...r, value: "Concluído" } : r,
               ),
             },
           }
