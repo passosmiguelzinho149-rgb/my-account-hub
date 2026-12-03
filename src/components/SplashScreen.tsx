@@ -20,7 +20,7 @@ export default function SplashScreen({ onFinish }: SplashScreenProps) {
       className={`fixed inset-0 z-[9999] flex min-h-[100dvh] items-center justify-center bg-white transition-opacity duration-500 ${fade ? "opacity-0" : "opacity-100"}`}
     >
       <div className="flex w-full flex-col items-center px-6">
-        <svg viewBox="0 0 220 170" role="img" aria-label="Símbolo estilizado" className="mb-5 h-auto w-[min(44vw,220px)]">
+        <svg viewBox="0 0 220 170" role="img" aria-label="Símbolo estilizado" className="mb-3 h-auto w-[min(30vw,150px)]">
           <defs>
             <linearGradient id="brand-mark" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0" stopColor="#9D1237" />
@@ -33,16 +33,16 @@ export default function SplashScreen({ onFinish }: SplashScreenProps) {
           <path d="M121 109 L139 99 L139 163 L121 163Z" fill="#11164F" />
         </svg>
         <div className="text-center leading-none">
-          <div className="text-[clamp(2.8rem,9vw,4.4rem)] font-medium tracking-[-0.065em]">
+          <div className="text-[clamp(2.2rem,7vw,3.4rem)] font-medium tracking-[-0.065em]">
             <span className="text-[#A4143A]">br</span><span className="text-[#10164F]">adesco</span>
           </div>
-          <div className="mt-3 whitespace-nowrap text-[clamp(1.35rem,4.7vw,2.15rem)] font-light tracking-[-0.045em]">
+          <div className="mt-2 whitespace-nowrap text-[clamp(1.05rem,3.7vw,1.65rem)] font-light tracking-[-0.045em]">
             <span className="text-[#A4143A]">empresas</span><span className="text-[#10164F]"> e negócios</span>
           </div>
         </div>
-        <div className="mt-12 flex items-center gap-2 text-xs text-slate-400">
+        <div className="mt-9 flex items-center gap-2 text-[10px] text-slate-400">
           <span className="size-1.5 animate-pulse rounded-full bg-[#A4143A]" />
-          <span>Carregando aplicativo demonstrativo...</span>
+          <span>Protótipo não oficial</span>
         </div>
       </div>
     </main>
