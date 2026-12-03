@@ -11,6 +11,7 @@ import {
   type AccessEntry,
 } from "@/lib/security";
 import { Button } from "@/components/ui/button";
+import SplashScreen from "@/components/SplashScreen";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,7 +29,8 @@ export const Route = createFileRoute("/")({
 
 
 function EntryScreen() {
-  // Renderiza o login diretamente para evitar bloqueio na tela de abertura.
+  const [showSplash, setShowSplash] = useState(true);
+  if (showSplash) return <SplashScreen onFinish={() => setShowSplash(false)} />;
   return <LoginScreen />;
 }
 
