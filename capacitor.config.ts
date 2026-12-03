@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'br.com.contaempresas.demo',
-  appName: 'Conta Empresas Demo',
+  appName: 'Bradesco Empresas: Conta PJ',
   webDir: '.output/public',
   backgroundColor: '#2f2b9f',
   android: {
