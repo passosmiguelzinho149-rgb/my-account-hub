@@ -11,6 +11,7 @@ import {
   type AccessEntry,
 } from "@/lib/security";
 import { Button } from "@/components/ui/button";
+import SplashScreen from "@/components/SplashScreen";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -23,8 +24,15 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: LoginScreen,
+  component: EntryScreen,
 });
+
+
+function EntryScreen() {
+  const [showSplash, setShowSplash] = useState(true);
+  if (showSplash) return <SplashScreen onFinish={() => setShowSplash(false)} />;
+  return <LoginScreen />;
+}
 
 type Step =
   | { name: "home" }
