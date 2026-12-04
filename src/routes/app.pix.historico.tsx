@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { SubHeader } from "@/components/app/SubHeader";
 import { formatBRL } from "@/lib/mock-data";
-import { formatDateTime, useBank } from "@/lib/bank";
+import { formatDateTime, isToday, removeTodayPix, removeTx, useBank, type Tx } from "@/lib/bank";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/pix/historico")({
@@ -27,9 +27,15 @@ function HistoricoPix() {
   const { transactions } = useBank();
   const [tab, setTab] = useState<string>("Todos");
   const [query, setQuery] = useState("");
+  const [flash, setFlash] = useState<string | null>(null);
+
+  const todayPix = transactions.filter(
+    (t) => t.category === "pix" && !t.reverted && isToday(t.createdAt),
+  );
+  const todayTotal = todayPix.reduce((sum, t) => sum + t.amount, 0);
 
   const list = transactions.filter((t) => {
-    if (t.category !== "pix") return false;
+    if (t.category !== "pix" || t.reverted) return false;
     if (tab === "Enviados" && !(t.kind === "out" && t.status === "Concluído")) return false;
     if (tab === "Recebidos" && t.kind !== "in") return false;
     if (tab === "Agendados" && t.status !== "Agendado") return false;
@@ -37,6 +43,34 @@ function HistoricoPix() {
     const q = query.trim().toLowerCase();
     return t.counterpart.toLowerCase().includes(q) || t.title.toLowerCase().includes(q);
   });
+
+  function excluirUm(t: Tx) {
+    if (
+      !window.confirm(
+        `Excluir este Pix de ${formatBRL(t.amount)} do histórico e devolver o valor ao saldo?`,
+      )
+    )
+      return;
+    removeTx(t.id);
+    setFlash(
+      `Pix de ${formatBRL(t.amount)} excluído do histórico. Valor devolvido ao saldo — o lançamento continua no extrato.`,
+    );
+  }
+
+  function excluirHoje() {
+    if (todayPix.length === 0) return;
+    const total = todayTotal;
+    if (
+      !window.confirm(
+        `Excluir ${todayPix.length} Pix feitos hoje (${formatBRL(total)}) do histórico e devolver o valor ao saldo?`,
+      )
+    )
+      return;
+    const qtd = removeTodayPix();
+    setFlash(
+      `${qtd} Pix de hoje excluídos do histórico. ${formatBRL(total)} devolvido ao saldo — os lançamentos seguem no extrato.`,
+    );
+  }
 
   return (
     <>
@@ -68,13 +102,37 @@ function HistoricoPix() {
           ))}
         </div>
 
+        {todayPix.length > 0 && (
+          <div className="mt-4 rounded-xl border border-brand-red/30 bg-secondary p-4">
+            <p className="text-sm font-semibold">
+              {todayPix.length} Pix feito(s) hoje — {formatBRL(todayTotal)}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Ao excluir, o valor volta para o saldo disponível. O lançamento continua no extrato.
+            </p>
+            <button
+              type="button"
+              onClick={excluirHoje}
+              className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-red px-4 py-2 text-sm font-semibold text-white transition-transform active:scale-95"
+            >
+              <Trash2 className="size-4" aria-hidden /> Excluir Pix de hoje e devolver saldo
+            </button>
+          </div>
+        )}
+
+        {flash && (
+          <p role="status" className="mt-3 rounded-lg bg-secondary px-3 py-2 text-sm font-medium">
+            {flash}
+          </p>
+        )}
+
         <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card shadow-card">
           {list.map((t) => (
-            <li key={t.id}>
+            <li key={t.id} className="flex items-center gap-1 pr-2">
               <Link
                 to="/app/comprovante/$id"
                 params={{ id: t.id }}
-                className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 p-4"
+                className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4"
               >
                 <span className="min-w-0">
                   <span className="block truncate font-semibold">{t.counterpart}</span>
@@ -91,8 +149,16 @@ function HistoricoPix() {
                 >
                   {t.kind === "in" ? "+" : "−"} {formatBRL(t.amount)}
                 </span>
-                <ChevronRight className="size-5 shrink-0 text-brand-red" aria-hidden />
               </Link>
+              <button
+                type="button"
+                onClick={() => excluirUm(t)}
+                aria-label={`Excluir Pix de ${t.counterpart}`}
+                className="rounded-full p-2 text-brand-red transition hover:bg-secondary"
+              >
+                <Trash2 className="size-5" aria-hidden />
+              </button>
+              <ChevronRight className="size-5 shrink-0 text-brand-red" aria-hidden />
             </li>
           ))}
           {list.length === 0 && (
