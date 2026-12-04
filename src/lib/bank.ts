@@ -47,6 +47,8 @@ export interface Tx {
   description?: string;
   channel: string;
   receipt: Receipt;
+  /** Excluído do histórico de Pix pelo usuário: o valor voltou ao saldo e o item segue no extrato. */
+  reverted?: boolean;
 }
 
 export interface Card {
@@ -109,6 +111,17 @@ export function formatDateTime(iso: string): string {
 export function formatDay(iso: string): string {
   const d = new Date(iso);
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
+/** O lançamento foi criado hoje? */
+export function isToday(iso: string): boolean {
+  const d = new Date(iso);
+  const now = new Date();
+  return (
+    d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate()
+  );
 }
 
 export function partyLines(party: PixParty): { label: string; value: string }[] {
@@ -533,8 +546,9 @@ export function getState(): BankState {
       stateChanged = true;
     }
 
-    // Notificações de análise também para quem já tem dados salvos.
+    // Notificações de análise também para quem já tem dados salvos (sem voltar as de Pix excluído).
     const seedAnalysisNotes = analysisEntries()
+      .filter((t) => !cache!.transactions.some((item) => item.id === t.id && item.reverted))
       .map((t) => analysisNotification(t.id, t.createdAt, t.counterpart, t.amount))
       .filter((n) => !cache!.notifications.some((item) => item.id === n.id));
     if (seedAnalysisNotes.length > 0) {
@@ -630,6 +644,7 @@ export function computeBalance(state: BankState): number {
   const debits = state.transactions
     .filter(
       (tx) =>
+        !tx.reverted &&
         tx.status !== "Cancelado" &&
         (SIMULATED_DEBIT_IDS.has(tx.id) || tx.status === "Em análise"),
     )
@@ -641,7 +656,7 @@ export function computeBalance(state: BankState): number {
 export function computeBlocked(state: BankState): number {
   return Number(
     state.transactions
-      .filter((tx) => tx.status === "Em análise")
+      .filter((tx) => !tx.reverted && tx.status === "Em análise")
       .reduce((total, tx) => total + tx.amount, 0)
       .toFixed(2),
   );
@@ -730,6 +745,40 @@ export function postTx(input: PostTxInput): Tx {
       : s.notifications,
   }));
   return tx;
+}
+
+/**
+ * Exclui o Pix do histórico e devolve o valor ao saldo.
+ * O lançamento NÃO sai do extrato: fica marcado como excluído do histórico.
+ */
+export function removeTx(id: string): void {
+  update((s) => ({
+    ...s,
+    transactions: s.transactions.map((t) => (t.id === id ? { ...t, reverted: true } : t)),
+    notifications: s.notifications.filter((n) => n.id !== `n-${id}`),
+  }));
+}
+
+/** Todos os Pix de hoje que ainda não foram excluídos do histórico. */
+export function listTodayPix(): Tx[] {
+  return getState().transactions.filter(
+    (t) => t.category === "pix" && !t.reverted && isToday(t.createdAt),
+  );
+}
+
+/**
+ * Exclui do histórico todos os Pix de hoje e devolve o valor ao saldo.
+ * Os lançamentos continuam no extrato, marcados como excluídos. Retorna quantos saíram.
+ */
+export function removeTodayPix(): number {
+  const ids = new Set(listTodayPix().map((t) => t.id));
+  if (ids.size === 0) return 0;
+  update((s) => ({
+    ...s,
+    transactions: s.transactions.map((t) => (ids.has(t.id) ? { ...t, reverted: true } : t)),
+    notifications: s.notifications.filter((n) => !ids.has(n.id.replace(/^n-/, ""))),
+  }));
+  return ids.size;
 }
 
 export function getTx(id: string): Tx | undefined {
