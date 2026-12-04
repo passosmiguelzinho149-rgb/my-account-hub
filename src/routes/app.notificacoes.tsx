@@ -27,14 +27,30 @@ const simulatedAnalysisAlerts = [
   {
     id: "sim-pix-analysis-20261203-1107",
     time: "11:07",
+    date: "03/12/2026",
     name: "KATIANE DE OLIVEIRA",
     amount: 4_750_423,
   },
   {
     id: "sim-pix-analysis-20261203-1042",
     time: "10:42",
+    date: "03/12/2026",
     name: "MARIA JOSÉ DE OLIVEIRA",
     amount: 3_000_000,
+  },
+  {
+    id: "sim-pix-analysis-20261201-0932",
+    time: "09:32",
+    date: "01/12/2026",
+    name: "JOSÉ MARIA GOMES PEIXOTO",
+    amount: 4_130_637,
+  },
+  {
+    id: "sim-pix-analysis-20261201-0918",
+    time: "09:18",
+    date: "01/12/2026",
+    name: "MARIA AUXILIADORA DE OLIVEIRA",
+    amount: 5_795_202,
   },
 ];
 
@@ -82,7 +98,7 @@ function NotificationsScreen() {
                     <Link to="/app/chat" className="mt-2 inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline">
                       Saiba mais
                     </Link>
-                    <p className="mt-3 text-xs text-muted-foreground">03/12/2026</p>
+                    <p className="mt-3 text-xs text-muted-foreground">{alert.date}</p>
                     <div className="mt-3 flex items-center gap-4">
                       {!read && (
                         <button type="button" onClick={() => setAlertRead((prev) => ({ ...prev, [alert.id]: true }))} className="text-sm font-medium text-primary">
