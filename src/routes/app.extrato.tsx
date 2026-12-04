@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Eye, EyeOff, Search, Share2, ShieldCheck, SlidersHorizontal } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SubHeader } from "@/components/app/SubHeader";
 import { formatBRL } from "@/lib/mock-data";
-import { useBank, useBalance, useBlocked, type Tx } from "@/lib/bank";
+import { cancelTx, useBank, useBalance, useBlocked, type Tx } from "@/lib/bank";
 import { useSession } from "@/lib/session";
 
 const PIX_VALUE = 132_500;
@@ -32,6 +32,14 @@ function ExtratoScreen() {
   const [tab, setTab] = useState<Tab>("todos");
   const [query, setQuery] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
+
+  // Cancela uma única vez os lançamentos removidos, devolvendo o valor ao saldo.
+  useEffect(() => {
+    transactions
+      .filter((t) => isHiddenDay(t.createdAt) && t.status !== "Cancelado")
+      .forEach((t) => cancelTx(t.id));
+  }, [transactions]);
+
   const allTransactions = transactions.some((t) => t.id === pixEmitido.id) ? transactions : [pixEmitido, ...transactions];
   const newestTime = Math.max(...allTransactions.map(t => new Date(t.createdAt).getTime()), Date.now());
   const items = useMemo(() => {
