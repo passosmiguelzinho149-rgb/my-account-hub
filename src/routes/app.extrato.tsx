@@ -8,6 +8,13 @@ import { useSession } from "@/lib/session";
 
 const PIX_VALUE = 132_500;
 
+/** Lançamentos deste dia ficam fora do extrato. */
+const HIDDEN_DATE = { year: 2026, month: 11, day: 4 };
+function isHiddenDay(iso: string) {
+  const d = new Date(iso);
+  return d.getFullYear() === HIDDEN_DATE.year && d.getMonth() === HIDDEN_DATE.month && d.getDate() === HIDDEN_DATE.day;
+}
+
 export const Route = createFileRoute("/app/extrato")({
   head: () => ({ meta: [{ title: "Extrato — Conta Empresas" }, { name: "description", content: "Extrato da conta empresarial." }] }),
   component: ExtratoScreen,
@@ -27,20 +34,34 @@ function ExtratoScreen() {
   const [filterOpen, setFilterOpen] = useState(false);
   const allTransactions = transactions.some((t) => t.id === pixEmitido.id) ? transactions : [pixEmitido, ...transactions];
   const newestTime = Math.max(...allTransactions.map(t => new Date(t.createdAt).getTime()), Date.now());
-  const items = useMemo(() => allTransactions.filter((t) => {
-    const scheduled = t.status === "Agendado";
-    if (tab === "futuros" && !scheduled) return false;
-    if (tab !== "futuros" && scheduled) return false;
-    if (tab === "entradas" && t.kind !== "in") return false;
-    if (tab === "saidas" && t.kind !== "out") return false;
-    if (period) {
-      const age = newestTime - new Date(t.createdAt).getTime();
-      if (age > period * 24 * 60 * 60 * 1000) return false;
-    }
-    const q = query.trim().toLocaleLowerCase("pt-BR");
-    if (q && !`${t.title} ${t.counterpart} ${t.amount}`.toLocaleLowerCase("pt-BR").includes(q)) return false;
-    return true;
-  }).sort((a,b)=>new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime()), [allTransactions, newestTime, period, tab, query]);
+  const items = useMemo(() => {
+    const seen = new Set<string>();
+    return allTransactions
+      .filter((t) => {
+        if (isHiddenDay(t.createdAt)) return false;
+        const scheduled = t.status === "Agendado";
+        const startOfToday = new Date().setHours(0, 0, 0, 0);
+        const future = Boolean(t.scheduledFor) && new Date(t.scheduledFor!).getTime() > startOfToday;
+        if (tab === "futuros" && !(scheduled && future)) return false;
+        if (tab !== "futuros" && scheduled) return false;
+        if (tab === "entradas" && t.kind !== "in") return false;
+        if (tab === "saidas" && t.kind !== "out") return false;
+        if (period) {
+          const age = newestTime - new Date(t.createdAt).getTime();
+          if (age > period * 24 * 60 * 60 * 1000) return false;
+        }
+        const q = query.trim().toLocaleLowerCase("pt-BR");
+        if (q && !`${t.title} ${t.counterpart} ${t.amount}`.toLocaleLowerCase("pt-BR").includes(q)) return false;
+        return true;
+      })
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .filter((t) => {
+        const k = `${t.counterpart}|${t.amount}|${new Date(t.createdAt).toDateString()}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+  }, [allTransactions, newestTime, period, tab, query]);
 
   return <div className="min-h-full bg-[#151f70]">
     <div className="bg-[radial-gradient(circle_at_82%_15%,rgba(69,75,176,.48),transparent_35%),linear-gradient(145deg,#101a61_0%,#17247d_52%,#111958_100%)]">
