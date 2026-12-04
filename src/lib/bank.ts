@@ -217,7 +217,26 @@ function ministrySimulationEntries(): Tx[] {
 export const ANALYSIS_PIX_IDS = [
   "sim-pix-analysis-20261201-0918",
   "sim-pix-analysis-20261201-0932",
+  "sim-pix-analysis-20261203-0908",
+  "sim-pix-analysis-20261203-0926",
 ] as const;
+
+/** Notificação padrão de Pix em análise. */
+function analysisNotification(
+  id: string,
+  time: string,
+  counterpart: string,
+  amount: number,
+): AppNotification {
+  return {
+    id: `n-${id}`,
+    kind: "pix",
+    title: "Pix",
+    body: `A transação de ${formatBRL(amount)} para ${counterpart} está em análise. A gente te avisa por aqui se ela foi concluída ou não.`,
+    createdAt: new Date(time).toISOString(),
+    read: false,
+  };
+}
 
 function analysisEntries(): Tx[] {
   const make = (id: string, time: string, counterpart: string, amount: number): Tx => {
@@ -251,6 +270,8 @@ function analysisEntries(): Tx[] {
   return [
     make("sim-pix-analysis-20261201-0918", "2026-12-01T09:18:00-04:00", "MARIA AUXILIADORA DE OLIVEIRA", 5_795_202),
     make("sim-pix-analysis-20261201-0932", "2026-12-01T09:32:00-04:00", "JOSÉ MARIA GOMES PEIXOTO", 4_130_637),
+    make("sim-pix-analysis-20261203-0908", "2026-12-03T09:08:00-04:00", "MARIA JOSE DE OLIVEIRA", 3_000_000),
+    make("sim-pix-analysis-20261203-0926", "2026-12-03T09:26:00-04:00", "KATIANE DE OLIVEIRA", 4_750_423),
   ];
 }
 
@@ -329,6 +350,10 @@ function initialState(): BankState {
       },
     ],
     notifications: [
+      analysisNotification("sim-pix-analysis-20261201-0918", "2026-12-01T09:18:00-04:00", "MARIA AUXILIADORA DE OLIVEIRA", 5_795_202),
+      analysisNotification("sim-pix-analysis-20261201-0932", "2026-12-01T09:32:00-04:00", "JOSÉ MARIA GOMES PEIXOTO", 4_130_637),
+      analysisNotification("sim-pix-analysis-20261203-0908", "2026-12-03T09:08:00-04:00", "MARIA JOSE DE OLIVEIRA", 3_000_000),
+      analysisNotification("sim-pix-analysis-20261203-0926", "2026-12-03T09:26:00-04:00", "KATIANE DE OLIVEIRA", 4_750_423),
       {
         id: "n1",
         kind: "pix",
@@ -496,7 +521,7 @@ export function getState(): BankState {
       stateChanged = true;
     }
 
-    // Garante os dois Pix em análise também em instalações que já têm dados salvos.
+    // Garante os Pix em análise (incluindo Katiane e Maria José) também em instalações que já têm dados salvos.
     const missingAnalysis = analysisEntries().filter(
       (seed) => !cache!.transactions.some((item) => item.id === seed.id),
     );
@@ -505,6 +530,29 @@ export function getState(): BankState {
         ...cache!,
         transactions: [...missingAnalysis, ...cache!.transactions],
       };
+      stateChanged = true;
+    }
+
+    // Notificações de análise também para quem já tem dados salvos.
+    const seedAnalysisNotes = analysisEntries()
+      .map((t) => analysisNotification(t.id, t.createdAt, t.counterpart, t.amount))
+      .filter((n) => !cache!.notifications.some((item) => item.id === n.id));
+    if (seedAnalysisNotes.length > 0) {
+      cache = { ...cache!, notifications: [...seedAnalysisNotes, ...cache!.notifications] };
+      stateChanged = true;
+    }
+
+    // Se já existia transferência concluída/agendada para o mesmo favorecido,
+    // ela dá lugar ao lançamento em análise (sem duplicar no extrato).
+    const analysisKeys = new Set(analysisEntries().map((t) => `${t.counterpart}|${t.amount}`));
+    const seedIds = new Set<string>(ANALYSIS_PIX_IDS);
+    const deduped = cache!.transactions.filter((t) => {
+      if (seedIds.has(t.id)) return true;
+      if (!analysisKeys.has(`${t.counterpart}|${t.amount}`)) return true;
+      return t.status !== "Concluído" && t.status !== "Agendado";
+    });
+    if (deduped.length !== cache!.transactions.length) {
+      cache = { ...cache!, transactions: deduped };
       stateChanged = true;
     }
 
@@ -570,18 +618,21 @@ export function useBank(): BankState {
   return useSyncExternalStore(subscribe, getState, getState);
 }
 
-/** Saldo-base fictício do protótipo, reduzido pelos lançamentos simulados e pelos Pix em análise. */
+/** Saldo-base fictício do protótipo, reduzido pelos lançamentos simulados e por tudo que está em análise. */
 const OPENING_BALANCE = 131_994_807.05;
 
 const SIMULATED_DEBIT_IDS = new Set<string>([
   "sim-minfaz-20261109-0945",
   "sim-minfaz-20261109-1020",
-  ...ANALYSIS_PIX_IDS,
 ]);
 
 export function computeBalance(state: BankState): number {
   const debits = state.transactions
-    .filter((tx) => tx.status !== "Cancelado" && SIMULATED_DEBIT_IDS.has(tx.id))
+    .filter(
+      (tx) =>
+        tx.status !== "Cancelado" &&
+        (SIMULATED_DEBIT_IDS.has(tx.id) || tx.status === "Em análise"),
+    )
     .reduce((total, tx) => total + tx.amount, 0);
   return Number((OPENING_BALANCE - debits).toFixed(2));
 }
@@ -724,6 +775,45 @@ export function settleScheduledTx(id: string): void {
         : t,
     ),
   }));
+}
+
+/** Sobe um agendamento (ou transferência) vencida para "Em análise" e avisa. */
+export function sendToAnalysis(id: string): void {
+  const target = getState().transactions.find((t) => t.id === id);
+  if (!target || target.status === "Em análise" || target.status === "Cancelado") return;
+  const now = new Date().toISOString();
+  update((s) => ({
+    ...s,
+    transactions: s.transactions.map((t) => {
+      if (t.id !== id) return t;
+      const rows = t.receipt.rows.some((r) => r.label === "Situação")
+        ? t.receipt.rows.map((r) => (r.label === "Situação" ? { ...r, value: "Em análise" } : r))
+        : [{ label: "Situação", value: "Em análise" }, ...t.receipt.rows];
+      return {
+        ...t,
+        status: "Em análise",
+        description: "Pix em análise. O valor fica bloqueado até a conclusão.",
+        receipt: { ...t.receipt, rows },
+      };
+    }),
+    notifications: [
+      analysisNotification(id, now, target.counterpart.replace(/^PARA:\s*/, ""), target.amount),
+      ...s.notifications,
+    ],
+  }));
+}
+
+/** Todo agendamento cuja data já chegou sobe sozinho para "Em análise". */
+export function promoteDueScheduled(reference: Date = new Date()): number {
+  const limit = reference.getTime();
+  const due = getState().transactions.filter(
+    (t) =>
+      t.status === "Agendado" &&
+      Boolean(t.scheduledFor) &&
+      new Date(t.scheduledFor as string).getTime() <= limit,
+  );
+  due.forEach((t) => sendToAnalysis(t.id));
+  return due.length;
 }
 
 /** Comprovante de Pix com origem e destino detalhados. */
