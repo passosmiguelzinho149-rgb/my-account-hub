@@ -40,10 +40,6 @@ export default function SplashScreen({ onFinish }: SplashScreenProps) {
             <span className="text-[#A4143A]">empresas</span><span className="text-[#10164F]"> e negócios</span>
           </div>
         </div>
-        <div className="mt-9 flex items-center gap-2 text-[10px] text-slate-400">
-          <span className="size-1.5 animate-pulse rounded-full bg-[#A4143A]" />
-          <span>Protótipo não oficial</span>
-        </div>
       </div>
     </main>
   );
