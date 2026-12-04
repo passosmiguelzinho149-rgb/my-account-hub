@@ -3,7 +3,7 @@ import { Barcode, CalendarDays, Percent, ReceiptText, UtilityPole } from "lucide
 import { useEffect } from "react";
 import { SubHeader } from "@/components/app/SubHeader";
 import { formatBRL } from "@/lib/mock-data";
-import { postTx, settleScheduledTx, useBank, type Beneficiary } from "@/lib/bank";
+import { postTx, sendToAnalysis, useBank, type Beneficiary } from "@/lib/bank";
 export const Route = createFileRoute("/app/agendamentos")({ component: Agendamentos });
 
 const amounts: Record<string, number> = {
@@ -12,6 +12,7 @@ const amounts: Record<string, number> = {
   "JOSE RAUGI NETO": 1894938,
   "KATIANE DE OLIVEIRA": 4750423,
   "JOSÉ MARIA GOMES PEIXOTO": 4130637,
+  "MARIA JOSE DE OLIVEIRA": 3000000,
   "ADELSON DE OLIVEIRA": 3000000,
 };
 const holidays = new Set(["2026-12-25"]);
@@ -36,7 +37,7 @@ function Agendamentos() {
   const schedule = days(beneficiaries.length);
   const today = key(new Date());
 
-  // Agendamentos que já chegaram na data saem da lista e viram transferência concluída.
+  // Agendamentos que já chegaram na data saem da lista, sobem para "Em análise" e notificam.
   useEffect(() => {
     const full = days(beneficiaries.length);
     const now = key(new Date());
@@ -48,12 +49,14 @@ function Agendamentos() {
       const counterpart = `PARA: ${b.name}`;
       const existing = transactions.find(
         (t) =>
-          (t.counterpart === counterpart || t.counterpart === b.name) &&
-          t.amount === amount &&
-          t.kind === "out",
+          t.kind === "out" &&
+          t.category === "transferencia" &&
+          (t.counterpart === counterpart || t.counterpart === b.name),
       );
       if (existing) {
-        if (existing.status === "Agendado") settleScheduledTx(existing.id);
+        if (existing.status === "Agendado" || existing.status === "Concluído") {
+          sendToAnalysis(existing.id);
+        }
         return;
       }
       postTx({
@@ -63,8 +66,9 @@ function Agendamentos() {
         counterpart,
         amount,
         channel: "App Empresas",
-        status: "Concluído",
+        status: "Em análise",
         scheduledFor: new Date(`${scheduled}T12:00:00`).toISOString(),
+        description: "Pix em análise. O valor fica bloqueado até a conclusão.",
         extraRows: [
           { label: "Favorecido", value: b.name },
           ...(b.doc && !b.doc.startsWith("000.000") ? [{ label: "CPF", value: b.doc }] : []),
@@ -73,6 +77,11 @@ function Agendamentos() {
           { label: "Conta", value: b.account },
         ],
         pix: true,
+        notify: {
+          kind: "pix",
+          title: "Pix",
+          body: `A transação de ${formatBRL(amount)} para ${b.name} está em análise. A gente te avisa por aqui se ela foi concluída ou não.`,
+        },
       });
     });
   }, [beneficiaries, transactions]);
