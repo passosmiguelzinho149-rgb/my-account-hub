@@ -86,9 +86,24 @@ function Agendamentos() {
     });
   }, [beneficiaries, transactions]);
 
+  /** Já saiu do agendamento (em análise, concluído ou cancelado) não volta para a lista. */
+  const isSettled = (b: Beneficiary) => {
+    const amount = amounts[b.name] ?? 3000000;
+    return transactions.some(
+      (t) =>
+        t.kind === "out" &&
+        t.amount === amount &&
+        (t.counterpart === `PARA: ${b.name}` || t.counterpart === b.name) &&
+        t.status !== "Agendado",
+    );
+  };
+
   const rows = beneficiaries
     .map((b, i) => ({ b, d: schedule[Math.floor(i / 2)] }))
-    .filter((row): row is { b: Beneficiary; d: Date } => Boolean(row.d) && key(row.d!) >= today);
+    .filter(
+      (row): row is { b: Beneficiary; d: Date } =>
+        Boolean(row.d) && key(row.d!) >= today && !isSettled(row.b),
+    );
 
   const openReceipt = (b: Beneficiary, date: Date | undefined) => {
     if (!date) return;
