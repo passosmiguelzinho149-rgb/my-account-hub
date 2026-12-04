@@ -25,28 +25,35 @@ export const Route = createFileRoute("/app/notificacoes")({
 
 const simulatedAnalysisAlerts = [
   {
-    id: "sim-pix-analysis-20261201-0918",
-    time: "09:18",
-    name: "MARIA AUXILIADORA DE OLIVEIRA",
-    amount: 5_795_202,
+    id: "sim-pix-analysis-20261203-1107",
+    time: "11:07",
+    name: "KATIANE DE OLIVEIRA",
+    amount: 4_750_423,
   },
   {
-    id: "sim-pix-analysis-20261201-0932",
-    time: "09:32",
-    name: "JOSÉ MARIA GOMES PEIXOTO",
-    amount: 4_130_637,
+    id: "sim-pix-analysis-20261203-1042",
+    time: "10:42",
+    name: "MARIA JOSÉ DE OLIVEIRA",
+    amount: 3_000_000,
   },
 ];
 
 function NotificationsScreen() {
   const { notifications } = useBank();
+  const [alerts, setAlerts] = useState(simulatedAnalysisAlerts);
+  const [alertRead, setAlertRead] = useState<Record<string, boolean>>({});
   const [patriciaVisible, setPatriciaVisible] = useState(true);
   const [patriciaRead, setPatriciaRead] = useState(false);
 
   const markAll = () => {
     setPatriciaRead(true);
+    setAlertRead(Object.fromEntries(alerts.map((a) => [a.id, true])));
     markAllNotificationsRead();
   };
+
+  const isAnalysisAlert = (body: string) => body.includes("em análise");
+  const visibleNotifications = notifications.filter((n) => !isAnalysisAlert(n.body));
+  const nothingLeft = alerts.length === 0 && !patriciaVisible && visibleNotifications.length === 0;
 
   return (
     <>
@@ -58,26 +65,44 @@ function NotificationsScreen() {
         </button>
 
         <div className="mt-4 space-y-3">
-          {simulatedAnalysisAlerts.map((alert) => (
-            <section key={alert.id} className="rounded-xl border border-primary/40 bg-card p-4 shadow-card">
-              <div className="flex items-start gap-3">
-                <Bell className="mt-0.5 size-5 shrink-0 text-brand-red" aria-hidden />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-semibold text-brand-red">Pix</p>
-                    <span className="text-xs text-muted-foreground">{alert.time}</span>
+          {alerts.map((alert) => {
+            const read = Boolean(alertRead[alert.id]);
+            return (
+              <section key={alert.id} className={`rounded-xl border bg-card p-4 shadow-card ${read ? "border-border" : "border-primary/40"}`}>
+                <div className="flex items-start gap-3">
+                  <Bell className={`mt-0.5 size-5 shrink-0 ${read ? "text-muted-foreground" : "text-brand-red"}`} aria-hidden />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className={`font-semibold ${read ? "" : "text-brand-red"}`}>Pix</p>
+                      <span className="text-xs text-muted-foreground">{alert.time}</span>
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-foreground">
+                      A transação de {formatBRL(alert.amount)} para {alert.name} está em análise. A gente te avisa por aqui se ela foi concluída ou não.
+                    </p>
+                    <Link to="/app/chat" className="mt-2 inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline">
+                      Saiba mais
+                    </Link>
+                    <p className="mt-3 text-xs text-muted-foreground">03/12/2026</p>
+                    <div className="mt-3 flex items-center gap-4">
+                      {!read && (
+                        <button type="button" onClick={() => setAlertRead((prev) => ({ ...prev, [alert.id]: true }))} className="text-sm font-medium text-primary">
+                          Marcar como lida
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setAlerts((prev) => prev.filter((item) => item.id !== alert.id))}
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-red"
+                      >
+                        <Trash2 className="size-4" aria-hidden />
+                        Excluir
+                      </button>
+                    </div>
                   </div>
-                  <p className="mt-2 text-sm leading-relaxed text-foreground">
-                    A transação de {formatBRL(alert.amount)} para {alert.name} está em análise. A gente te avisa por aqui se ela foi concluída ou não.
-                  </p>
-                  <Link to="/app/chat" className="mt-2 inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline">
-                    Saiba mais
-                  </Link>
-                  <p className="mt-3 text-xs text-muted-foreground">01/12/2026</p>
                 </div>
-              </div>
-            </section>
-          ))}
+              </section>
+            );
+          })}
         </div>
 
         {patriciaVisible && (
@@ -102,11 +127,11 @@ function NotificationsScreen() {
           </section>
         )}
 
-        {notifications.length === 0 && !patriciaVisible ? (
+        {nothingLeft ? (
           <p className="mt-6 rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground shadow-card">Nenhuma notificação por aqui.</p>
         ) : (
-          <ul className={`${patriciaVisible ? "mt-3" : "mt-4"} space-y-3`}>
-            {notifications.map((n) => (
+          <ul className={`${alerts.length > 0 || patriciaVisible ? "mt-3" : "mt-4"} space-y-3`}>
+            {visibleNotifications.map((n) => (
               <li key={n.id} className={`rounded-xl border bg-card p-4 shadow-card ${n.read ? "border-border" : "border-primary/40"}`}>
                 <div className="flex items-start gap-3">
                   <Bell className={`mt-0.5 size-5 shrink-0 ${n.read ? "text-muted-foreground" : "text-brand-red"}`} aria-hidden />
