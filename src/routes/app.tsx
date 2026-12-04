@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BottomNav } from "@/components/app/BottomNav";
 import { PrivacyLock } from "@/components/app/PrivacyLock";
+import { promoteDueScheduled } from "@/lib/bank";
 import { usePrivacyMode } from "@/lib/privacy-mode";
 import { useSession } from "@/lib/session";
 
@@ -18,6 +19,14 @@ function AppLayout() {
   useEffect(() => {
     if (hydrated && !signedIn) void navigate({ to: "/", replace: true });
   }, [hydrated, signedIn, navigate]);
+
+  // Todo agendamento que chegou na data sobe sozinho para "Em análise" e notifica.
+  useEffect(() => {
+    if (!hydrated || !signedIn) return;
+    promoteDueScheduled();
+    const timer = window.setInterval(() => promoteDueScheduled(), 60_000);
+    return () => window.clearInterval(timer);
+  }, [hydrated, signedIn]);
 
   useEffect(() => {
     if (!privacyMode) {
