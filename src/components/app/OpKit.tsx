@@ -8,12 +8,26 @@ interface ConfirmProps {
   amount: number;
   rows?: { label: string; value: string }[];
   sections?: ConfirmSection[];
+  /** Conteúdo livre entre os cartões e o botão — ex.: senha de confirmação e erro. */
+  footer?: ReactNode;
+  confirmLabel?: string;
+  busy?: boolean;
   onConfirm: () => void;
   onBack: () => void;
 }
 
 /** Tela de confirmação exibida antes de concluir qualquer operação. */
-export function ConfirmPanel({ verb, amount, rows = [], sections, onConfirm, onBack }: ConfirmProps) {
+export function ConfirmPanel({
+  verb,
+  amount,
+  rows = [],
+  sections,
+  footer,
+  confirmLabel,
+  busy,
+  onConfirm,
+  onBack,
+}: ConfirmProps) {
   const blocks: ConfirmSection[] = sections ?? [{ title: "Dados da operação", rows }];
 
   return (
@@ -40,12 +54,15 @@ export function ConfirmPanel({ verb, amount, rows = [], sections, onConfirm, onB
         </section>
       ))}
 
+      {footer}
+
       <button
         type="button"
         onClick={onConfirm}
-        className="mt-5 w-full rounded-full bg-[#1B4FD8] py-3.5 text-base font-bold text-white transition-transform active:scale-95"
+        disabled={busy}
+        className="mt-5 w-full rounded-full bg-[#1B4FD8] py-3.5 text-base font-bold text-white transition-transform active:scale-95 disabled:opacity-70"
       >
-        Confirmar {verb}
+        {confirmLabel ?? `Confirmar ${verb}`}
       </button>
       <button type="button" onClick={onBack} className="mt-3 w-full py-2 text-sm font-semibold text-[#1B4FD8]">
         Voltar e corrigir
