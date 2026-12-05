@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SubHeader } from "@/components/app/SubHeader";
+import { ConfirmPanel } from "@/components/app/OpKit";
 import { formatBRL } from "@/lib/mock-data";
 import { postTx, useBalance } from "@/lib/bank";
 import { favorites, parseAmount, parseBrCode } from "@/lib/pix";
@@ -369,82 +370,60 @@ function EnviarPix() {
   }
 
   if (pending) {
-    const linha = (label: string, value: string) => (
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 px-4 py-3">
-        <dt className="text-[13px] leading-snug text-[#6b6e75]">{label}</dt>
-        <dd className="break-words text-right text-[13px] font-semibold leading-snug text-[#23252a]">{value}</dd>
-      </div>
-    );
+    const rowsDeQuemRecebe: { label: string; value: string }[] = [
+      ...(pending.payee.name ? [{ label: "Nome", value: pending.payee.name.toUpperCase() }] : []),
+      { label: KEY_LABELS[pending.payee.type], value: maskKey(pending.payee.display, pending.payee.type) },
+      ...(pending.payee.bank ? [{ label: "Instituição", value: pending.payee.bank }] : []),
+    ];
+
+    const rowsDaTransacao: { label: string; value: string }[] = [
+      { label: "Forma de envio", value: "Pix" },
+      { label: "Tipo de chave", value: KEY_LABELS[pending.payee.type] },
+      scheduledFor
+        ? { label: "Agendado para", value: new Date(`${scheduledFor}T12:00:00`).toLocaleDateString("pt-BR") }
+        : { label: "Quando", value: "Agora" },
+      ...(description.trim() ? [{ label: "Descrição", value: description.trim() }] : []),
+    ];
 
     return (
       <>
         <SubHeader title="Confirmar Pix" variant="deep" compactActions />
-        <main className="bg-[#f4f5f7] px-4 pb-10 pt-4">
-          <section className="rounded-xl border border-[#dedfe3] bg-white px-4 py-5 text-center shadow-sm">
-            <p className="text-[13px] font-medium text-[#5c5f66]">Você está enviando</p>
-            <p className="mt-1 text-[32px] font-extrabold leading-none tabular-nums text-[#1a1c22]">{formatBRL(pending.value)}</p>
-            <p className="mt-2 text-xs text-[#777980]">Confira os dados antes de confirmar</p>
-          </section>
-
-          <section className="mt-3 overflow-hidden rounded-xl border border-[#dedfe3] bg-white shadow-sm">
-            <h2 className="border-b border-[#eceef2] bg-[#fafafb] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-[#4a4d54]">Dados de quem recebe</h2>
-            <dl className="divide-y divide-[#f0f1f4]">
-              {pending.payee.name ? linha("Nome", pending.payee.name.toUpperCase()) : null}
-              {linha(KEY_LABELS[pending.payee.type], maskKey(pending.payee.display, pending.payee.type))}
-              {pending.payee.bank ? linha("Instituição", pending.payee.bank) : null}
-            </dl>
-          </section>
-
-          <section className="mt-3 overflow-hidden rounded-xl border border-[#dedfe3] bg-white shadow-sm">
-            <h2 className="border-b border-[#eceef2] bg-[#fafafb] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-[#4a4d54]">Dados da transação</h2>
-            <dl className="divide-y divide-[#f0f1f4]">
-              {linha("Forma de envio", "Pix")}
-              {linha("Tipo de chave", KEY_LABELS[pending.payee.type])}
-              {scheduledFor
-                ? linha("Agendado para", new Date(`${scheduledFor}T12:00:00`).toLocaleDateString("pt-BR"))
-                : linha("Quando", "Agora")}
-              {description.trim() ? linha("Descrição", description.trim()) : null}
-            </dl>
-          </section>
-
-          <label className="mt-4 block">
-            <span className="text-[13px] font-semibold text-[#3d4046]">Senha de confirmação</span>
-            <input
-              type="password"
-              autoComplete="current-password"
-              value={confirmationPassword}
-              onChange={(e) => setConfirmationPassword(e.target.value)}
-              placeholder="Digite sua senha secreta"
-              className="mt-1.5 w-full rounded-lg border border-[#d5d7dd] bg-white px-3 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-[#1B4FD8]"
-            />
-          </label>
-
-          {confirmError && (
-            <p role="alert" className="mt-4 rounded-lg border border-[#f0c2cc] bg-[#fdeef1] px-3 py-3 text-[13px] font-medium leading-relaxed text-[#a3123a]">
-              {confirmError}
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={confirm}
-            disabled={sending}
-            className="mt-5 w-full rounded-full bg-[#1B4FD8] py-3.5 text-base font-bold text-white transition-transform active:scale-95 disabled:opacity-70"
-          >
-            {sending ? "Enviando..." : "Confirmar e enviar"}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setPending(null);
-              setConfirmationPassword("");
-              setConfirmError(null);
-            }}
-            className="mt-3 w-full py-2 text-sm font-semibold text-[#1B4FD8]"
-          >
-            Voltar e corrigir
-          </button>
-        </main>
+        <ConfirmPanel
+          verb="envio"
+          amount={pending.value}
+          sections={[
+            { title: "Dados de quem recebe", rows: rowsDeQuemRecebe },
+            { title: "Dados da transação", rows: rowsDaTransacao },
+          ]}
+          confirmLabel={sending ? "Enviando..." : "Confirmar e enviar"}
+          busy={sending}
+          onConfirm={confirm}
+          onBack={() => {
+            setPending(null);
+            setConfirmationPassword("");
+            setConfirmError(null);
+          }}
+          footer={
+            <>
+              <label className="mt-4 block">
+                <span className="text-[13px] font-semibold text-[#3d4046]">Senha de confirmação</span>
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={confirmationPassword}
+                  onChange={(e) => setConfirmationPassword(e.target.value)}
+                  placeholder="Digite sua senha secreta"
+                  className="mt-1.5 w-full rounded-lg border border-[#d5d7dd] bg-white px-3 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-[#1B4FD8]"
+                />
+              </label>
+              {confirmError && (
+                <p role="alert" className="mt-4 rounded-lg border border-[#f0c2cc] bg-[#fdeef1] px-3 py-3 text-[13px] font-medium leading-relaxed text-[#a3123a]">
+                  {confirmError}
+                </p>
+              )}
+            </>
+          }
+        />
       </>
     );
   }
