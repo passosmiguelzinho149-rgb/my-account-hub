@@ -1,92 +1,127 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
-  Building2,
   ChevronRight,
   FileText,
-  Info,
+  Landmark,
   LogOut,
-  ShieldCheck,
+  IdCard,
   UserRound,
 } from "lucide-react";
 import { account } from "@/lib/mock-data";
 import { useSession } from "@/lib/session";
-import { SubHeader } from "@/components/app/SubHeader";
 
 export const Route = createFileRoute("/app/perfil")({
-  head: () => ({ meta: [
-    { title: "Perfil — Bradesco Empresas e Negócios" },
-    { name: "description", content: "Dados da empresa, da conta e privacidade." },
-    { property: "og:title", content: "Perfil — Bradesco Empresas e Negócios" },
-    { property: "og:description", content: "Dados da empresa, da conta e privacidade." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Perfil — Bradesco Empresas e Negócios" },
+      { name: "description", content: "Dados da empresa, da conta e opções do perfil." },
+      { property: "og:title", content: "Perfil — Bradesco Empresas e Negócios" },
+      { property: "og:description", content: "Dados da empresa, da conta e opções do perfil." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: ProfileScreen,
 });
 
-const rows = [
-  { label: "Dados da empresa", to: "/app/conta/$slug", slug: "dados-empresa", Icon: Building2 },
-  { label: "Dados da conta", to: "/app/conta/$slug", slug: "dados-conta", Icon: FileText },
-  { label: "Gerenciar dados e privacidade", to: "/app/privacidade", slug: undefined, Icon: ShieldCheck },
-  { label: "Segurança", to: "/app/seguranca", slug: undefined, Icon: UserRound },
-  { label: "Sobre o App", to: "/app/chat", slug: undefined, Icon: Info },
+const cards = [
+  { label: "Dados pessoais", to: "/app/perfil", Icon: IdCard },
+  { label: "Dados da empresa", to: "/app/perfil", Icon: FileText },
+  { label: "Dados da conta", to: "/app/perfil", Icon: Landmark },
+] as const;
+
+const menu = [
+  { label: "Falar com o Gerente", to: "/app/chat" },
+  { label: "Sobre o App", to: "/app/privacidade" },
+  { label: "Gerenciar dados e privacidade", to: "/app/privacidade" },
+  { label: "Propostas da empresa", to: "/app/servicos" },
 ] as const;
 
 function ProfileScreen() {
-  const { signOut } = useSession();
   const navigate = useNavigate();
+  const session = useSession() as unknown as {
+    signOut?: () => void;
+    signout?: () => void;
+    logout?: () => void;
+  };
 
-  const leave = () => {
-    signOut();
+  const handleLogout = () => {
+    const signOut = session.signOut ?? session.signout ?? session.logout;
+    if (signOut) signOut();
     void navigate({ to: "/", replace: true });
   };
 
   return (
-    <div className="min-h-full bg-background">
-      <SubHeader title="Perfil" compactActions>
-        <div className="relative flex items-center gap-3 px-5 pb-16 pt-1">
-          <div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-white/20 text-2xl font-bold uppercase text-white">
-            {account.holder.slice(0, 1)}
-          </div>
-          <div className="min-w-0 leading-tight">
-            <p className="truncate text-[19px] font-bold uppercase tracking-[-0.02em] text-white">{account.holder}</p>
-            <p className="mt-1 truncate text-[13px] font-medium text-white/90">{account.company}</p>
-            <p className="mt-0.5 truncate text-[13px] font-medium text-white/90">CNPJ: {account.cnpj}</p>
+    <div className="min-h-full bg-background pb-24 text-foreground">
+      <header className="relative overflow-hidden bg-[linear-gradient(160deg,#1e2a8f_0%,#16216b_100%)] px-5 pb-16 pt-[calc(0.9rem+env(safe-area-inset-top))] text-white">
+        <div className="brand-arc -right-48 top-10 h-[420px] w-[420px]" aria-hidden />
+
+        <div className="relative flex items-center gap-2">
+          <img src="/bradesco-symbol-white.svg" alt="" aria-hidden className="size-8 object-contain" />
+          <div className="leading-none">
+            <p className="text-[19px] font-bold tracking-[-0.045em]">bradesco</p>
+            <p className="mt-[3px] text-[10px] font-medium">empresas e negócios</p>
           </div>
         </div>
-      </SubHeader>
 
-      <main className="relative mx-auto -mt-10 w-full max-w-[430px] px-4 pb-10">
-        <section className="overflow-hidden rounded-lg bg-card shadow-card">
-          <div className="divide-y divide-border">
-            {rows.map(({ label, to, slug, Icon }) => (
-              <Link
-                key={label}
-                to={to}
-                params={slug ? { slug } : undefined}
-                className="flex min-h-[58px] items-center gap-3 px-4 py-3 active:bg-muted"
-              >
-                <Icon className="size-[22px] shrink-0 text-icon-ink" strokeWidth={1.7} aria-hidden />
-                <span className="min-w-0 flex-1 text-[15px] font-medium leading-snug text-foreground">{label}</span>
-                <ChevronRight className="size-5 shrink-0 text-link" strokeWidth={2.2} aria-hidden />
-              </Link>
-            ))}
+        <div className="relative mt-6 flex items-start gap-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-md border border-white/60">
+            <UserRound className="size-6" strokeWidth={1.6} aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-[21px] font-bold uppercase leading-[1.15] tracking-[-0.01em]">
+              {account.holder}
+            </h1>
+            <p className="mt-2 break-words text-[13px] font-medium leading-snug">{account.company}</p>
+            <p className="mt-1 text-[13px] font-medium leading-snug">CNPJ: {account.cnpj}</p>
           </div>
+        </div>
+
+        <div className="relative mt-5 h-px w-full bg-white/45" aria-hidden />
+      </header>
+
+      <main className="relative mx-auto -mt-10 w-full max-w-[430px] px-4">
+        <section aria-label="Dados cadastrais" className="grid grid-cols-3 gap-2.5">
+          {cards.map(({ label, to, Icon }) => (
+            <Link
+              key={label}
+              to={to}
+              className="flex min-h-[116px] flex-col justify-between rounded-lg border border-border bg-card p-3 shadow-[0_6px_18px_rgba(20,26,60,.16)] active:scale-[.985]"
+            >
+              <Icon className="size-6 text-primary-deep" strokeWidth={1.6} aria-hidden />
+              <span className="text-[15px] font-medium leading-[1.2] text-foreground">{label}</span>
+            </Link>
+          ))}
         </section>
 
-        <section className="mt-3 overflow-hidden rounded-lg bg-card shadow-card">
-          <button
-            type="button"
-            onClick={leave}
-            className="flex min-h-[58px] w-full items-center gap-3 px-4 py-3 text-left active:bg-muted"
-          >
-            <LogOut className="size-[22px] shrink-0 text-brand-red" strokeWidth={1.9} aria-hidden />
-            <span className="min-w-0 flex-1 text-[15px] font-semibold text-brand-red">Sair</span>
-            <ChevronRight className="size-5 shrink-0 text-brand-red" strokeWidth={2.2} aria-hidden />
-          </button>
-        </section>
-
-        <p className="mt-5 text-center text-[11px] text-muted-foreground">Bradesco Empresas e Negócios · versão 1.0</p>
+        <nav aria-label="Opções do perfil" className="mt-4 overflow-hidden rounded-lg border border-border bg-card">
+          <ul className="divide-y divide-border">
+            {menu.map(({ label, to }) => (
+              <li key={label}>
+                <Link
+                  to={to}
+                  className="flex min-h-[62px] items-center justify-between gap-3 px-5 py-3 text-[16px] font-medium leading-snug"
+                >
+                  <span className="min-w-0">{label}</span>
+                  <ChevronRight className="size-5 shrink-0 text-[#1b3ee0]" strokeWidth={2.4} aria-hidden />
+                </Link>
+              </li>
+            ))}
+            <li>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex min-h-[62px] w-full items-center justify-between gap-3 px-5 py-3 text-[16px] font-medium leading-snug text-destructive"
+              >
+                <span className="flex items-center gap-3">
+                  <LogOut className="size-5" strokeWidth={2} aria-hidden />
+                  Sair
+                </span>
+                <ChevronRight className="size-5 shrink-0" strokeWidth={2.4} aria-hidden />
+              </button>
+            </li>
+          </ul>
+        </nav>
       </main>
     </div>
   );
