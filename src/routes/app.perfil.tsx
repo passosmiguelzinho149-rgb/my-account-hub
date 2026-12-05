@@ -1,12 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import {
-  ChevronRight,
-  FileText,
-  Landmark,
-  LogOut,
-  IdCard,
-  UserRound,
-} from "lucide-react";
+import { ChevronRight, FileText, Landmark, LogOut, IdCard, UserRound } from "lucide-react";
 import { account } from "@/lib/mock-data";
 import { useSession } from "@/lib/session";
 
@@ -26,11 +19,17 @@ export const Route = createFileRoute("/app/perfil")({
 
 function BrandSymbol({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden fill="none" className={className}>
-      <path d="M4.6 17.9a7.6 7.6 0 1 1 14.8 0" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M12 6.1 16.9 14H7.1z" fill="currentColor" stroke="currentColor" strokeWidth="0.6" strokeLinejoin="round" />
-      <rect x="10.3" y="13.3" width="1.5" height="7.1" rx="0.5" fill="currentColor" />
-      <rect x="12.2" y="13.3" width="1.5" height="7.1" rx="0.5" fill="currentColor" />
+    <svg viewBox="0 0 70 80" aria-hidden className={className} fill="none">
+      <path
+        d="M7 50C7 24 20 11 36 11s25 13 25 29c0 12-6 20-13 23"
+        stroke="currentColor"
+        strokeWidth="7.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M8 51c2 9 8 14 16 16" stroke="currentColor" strokeWidth="7.5" strokeLinecap="round" />
+      <rect x="28.5" y="49" width="5" height="18" rx="2.5" fill="currentColor" />
+      <rect x="35.5" y="49" width="5" height="18" rx="2.5" fill="currentColor" />
     </svg>
   );
 }
@@ -68,7 +67,7 @@ function ProfileScreen() {
         <div className="brand-arc -right-48 top-10 h-[420px] w-[420px]" aria-hidden />
 
         <div className="relative flex items-center gap-2">
-          <BrandSymbol className="size-9 shrink-0 text-white" />
+          <BrandSymbol className="h-10 w-9 shrink-0 text-white" />
           <div className="leading-none">
             <p className="text-[19px] font-bold tracking-[-0.045em]">bradesco</p>
             <p className="mt-[3px] text-[10px] font-medium">empresas e negócios</p>
