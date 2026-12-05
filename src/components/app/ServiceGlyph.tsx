@@ -26,10 +26,10 @@ export function ServiceGlyph({ slug, className }: { slug: string; className?: st
     "aria-hidden": true as const,
   };
   const Icon = lucideGlyphs[slug];
-  if (Icon) return <Icon {...shared} strokeWidth={1.45} />;
+  if (Icon) return <Icon {...shared} strokeWidth={1.8} />;
 
   const paths: Record<string, ReactNode> = {
-    pix: <><path d="M24 5 34 15 24 25 14 15 24 5Z"/><path d="M9 20 19 30 9 40-1 30 9 20Z" transform="translate(5 0)"/><path d="M39 20 49 30 39 40 29 30 39 20Z" transform="translate(-5 0)"/><path d="M24 25 34 35 24 45 14 35 24 25Z"/></>,
+    pix: <g fill="currentColor" stroke="none"><path d="M24 6 33 15 24 24 15 15 24 6Z"/><path d="M10 20 17 27 10 34 3 27 10 20Z"/><path d="M38 20 45 27 38 34 31 27 38 20Z"/><path d="M24 26 33 35 24 44 15 35 24 26Z"/></g>,
     "linhas-de-credito": <><circle cx="31" cy="12" r="6"/><path d="M10 25v14M10 30h8l6 4 11-5c2-1 4 0 5 2l-13 8H16"/><path d="M17 27c3-3 7-3 10-1l4 3"/></>,
     cartoes: <><rect x="7" y="11" width="34" height="26" rx="4"/><path d="M7 18h34"/></>,
     "open-finance": <><circle cx="24" cy="24" r="16"/><path d="M24 8v16h16"/><path d="M24 24 13 35" opacity=".35"/></>,
@@ -50,9 +50,9 @@ export function ServiceGlyph({ slug, className }: { slug: string; className?: st
     recebiveis: <><path d="M9 15a17 17 0 0 1 29 0l3-5m0 5h-8M39 33a17 17 0 0 1-29 0l-3 5m0-5h8M27 18h-5a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6h-6m4-15v3m0 12v3"/></>,
   };
 
-  if (!paths[slug]) return <ScanLine {...shared} strokeWidth={1.45} />;
+  if (!paths[slug]) return <ScanLine {...shared} strokeWidth={1.8} />;
   return (
-    <svg {...shared} viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg {...shared} viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
       {paths[slug]}
     </svg>
   );
