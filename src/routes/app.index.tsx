@@ -159,4 +159,31 @@ function HomeScreen() {
             ))}
           </QuickAccessRail>
 
-          <section aria-label="Solu
+          <section aria-label="Soluções para sua empresa" className="mt-6">
+            <h2 className="mb-3 px-1 text-[18px] font-bold">Soluções para sua empresa</h2>
+            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <Link to="/app/pix" className="flex h-[148px] w-[86%] shrink-0 snap-start overflow-hidden rounded-xl bg-card shadow-card">
+                <img src={pixMulher.url} alt="Pessoa utilizando o Pix" width={314} height={217} className="h-full w-[42%] shrink-0 bg-muted object-cover object-center" loading="eager" />
+                <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-3">
+                  <span className="text-[17px] font-bold leading-snug text-foreground">O Pix no Bradesco está ainda melhor</span>
+                  <span className="text-[13px] leading-snug text-muted-foreground">Pix com seguro contra golpe</span>
+                </div>
+                <ChevronRight className="my-auto mr-2 size-5 shrink-0 text-link" strokeWidth={2.2} />
+              </Link>
+              <Link to="/app/servicos" className="flex h-[148px] w-[86%] shrink-0 snap-start flex-col justify-between rounded-xl bg-primary p-4 text-primary-foreground">
+                <span className="text-[10px] font-semibold uppercase tracking-[.12em] opacity-80">Serviços empresariais</span>
+                <span className="max-w-[220px] text-[17px] font-semibold leading-snug">Soluções e serviços para seu negócio</span>
+                <span className="inline-flex items-center gap-1 text-[13px] font-semibold">Ver serviços <ChevronRight className="size-4" strokeWidth={2.2} /></span>
+              </Link>
+            </div>
+            <div className="mt-3 flex items-center justify-center gap-1.5" aria-hidden>
+              <span className="h-1.5 w-6 rounded-full bg-primary" />
+              <span className="size-1.5 rounded-full bg-border" />
+              <span className="size-1.5 rounded-full bg-border" />
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  );
+}
