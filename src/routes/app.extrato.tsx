@@ -8,12 +8,22 @@ import { useSession } from "@/lib/session";
 
 const PIX_VALUE = 132_500;
 
-/** Lançamentos deste dia ficam fora do extrato. */
-const HIDDEN_DATE = { year: 2026, month: 11, day: 4 };
-function isHiddenDay(iso: string) {
+/** Dias que saem inteiros do extrato (o valor volta ao saldo). */
+const HIDDEN_DAYS = [
+  { year: 2026, month: 10, day: 13 }, // 13/11/2026
+  { year: 2026, month: 11, day: 4 }, // 04/12/2026
+];
+/** Dias em que só a primeira ocorrência de cada favorecido/valor fica. */
+const DEDUPE_DAYS = [{ year: 2026, month: 11, day: 2 }]; // 02/12/2026
+
+type DayRef = { year: number; month: number; day: number };
+
+function isOn(iso: string, ref: DayRef) {
   const d = new Date(iso);
-  return d.getFullYear() === HIDDEN_DATE.year && d.getMonth() === HIDDEN_DATE.month && d.getDate() === HIDDEN_DATE.day;
+  return d.getFullYear() === ref.year && d.getMonth() === ref.month && d.getDate() === ref.day;
 }
+const isHiddenDay = (iso: string) => HIDDEN_DAYS.some((ref) => isOn(iso, ref));
+const isDedupeDay = (iso: string) => DEDUPE_DAYS.some((ref) => isOn(iso, ref));
 
 export const Route = createFileRoute("/app/extrato")({
   head: () => ({ meta: [{ title: "Extrato — Conta Empresas" }, { name: "description", content: "Extrato da conta empresarial." }] }),
@@ -35,18 +45,46 @@ function ExtratoScreen() {
 
   // Cancela uma única vez os lançamentos removidos, devolvendo o valor ao saldo.
   useEffect(() => {
-    transactions
-      .filter((t) => isHiddenDay(t.createdAt) && t.status !== "Cancelado")
-      .forEach((t) => cancelTx(t.id));
+    const seen = new Set<string>();
+    const sorted = [...transactions].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    const toCancel: string[] = [];
+    for (const t of sorted) {
+      const fullyHidden = isHiddenDay(t.createdAt);
+      const dedupeDay = isDedupeDay(t.createdAt);
+      if (!fullyHidden && !dedupeDay) continue;
+      const k = `${t.counterpart}|${t.amount}`;
+      const duplicate = dedupeDay && seen.has(k);
+      if (dedupeDay) seen.add(k);
+      if ((fullyHidden || duplicate) && t.status !== "Cancelado") toCancel.push(t.id);
+    }
+    toCancel.forEach((id) => cancelTx(id));
   }, [transactions]);
 
   const allTransactions = transactions.some((t) => t.id === pixEmitido.id) ? transactions : [pixEmitido, ...transactions];
+
+  const hiddenIds = useMemo(() => {
+    const ids = new Set<string>();
+    const seen = new Set<string>();
+    const sorted = [...allTransactions].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    for (const t of sorted) {
+      if (isHiddenDay(t.createdAt)) {
+        ids.add(t.id);
+        continue;
+      }
+      if (!isDedupeDay(t.createdAt)) continue;
+      const k = `${t.counterpart}|${t.amount}`;
+      if (seen.has(k)) ids.add(t.id);
+      else seen.add(k);
+    }
+    return ids;
+  }, [allTransactions]);
+
   const newestTime = Math.max(...allTransactions.map(t => new Date(t.createdAt).getTime()), Date.now());
   const items = useMemo(() => {
     const seen = new Set<string>();
     return allTransactions
       .filter((t) => {
-        if (isHiddenDay(t.createdAt)) return false;
+        if (hiddenIds.has(t.id)) return false;
         const scheduled = t.status === "Agendado";
         const startOfToday = new Date().setHours(0, 0, 0, 0);
         const future = Boolean(t.scheduledFor) && new Date(t.scheduledFor!).getTime() > startOfToday;
@@ -69,7 +107,7 @@ function ExtratoScreen() {
         seen.add(k);
         return true;
       });
-  }, [allTransactions, newestTime, period, tab, query]);
+  }, [allTransactions, hiddenIds, newestTime, period, tab, query]);
 
   return <div className="min-h-full bg-[#151f70]">
     <div className="bg-[radial-gradient(circle_at_82%_15%,rgba(69,75,176,.48),transparent_35%),linear-gradient(145deg,#101a61_0%,#17247d_52%,#111958_100%)]">
@@ -85,9 +123,4 @@ function ExtratoScreen() {
       </section>
       <section className="mx-auto mt-5 max-w-[410px] divide-y divide-[#dedfe3]">{items.length===0?<div className="rounded-xl bg-[#fff8dc] px-4 py-5 text-[15px] text-[#655b38]">Não há lançamentos para este filtro.</div>:items.map((t)=><div key={t.id}>{t.id===pixEmitido.id ? <TransactionRow t={t} hidden={balanceHidden}/> : <Link to="/app/comprovante/$id" params={{id:t.id}} className="block active:bg-[#f5f5f6]"><TransactionRow t={t} hidden={balanceHidden}/></Link>}</div>)}</section>
       <section className="mx-auto mt-7 max-w-[390px]"><div className="relative overflow-hidden rounded-[22px] bg-[linear-gradient(120deg,#050817_0%,#11166d_48%,#651147_100%)] px-6 py-7 text-white shadow-[0_12px_30px_rgba(21,25,93,.22)]"><div className="absolute -right-8 -top-10 size-36 rounded-full bg-[#d51c70]/25 blur-2xl"/><div className="relative flex items-start gap-3"><ShieldCheck className="mt-1 size-7 shrink-0 text-white/90"/><div><h2 className="text-[22px] font-extrabold leading-tight">Atenção às transferências!</h2><p className="mt-3 text-[17px] font-semibold leading-snug text-white/95">Antes de transferir, confira os dados e valide o destinatário.</p></div></div></div></section>
-      <button type="button" onClick={()=>window.print()} className="fixed bottom-[86px] left-1/2 z-20 flex -translate-x-1/2 items-center justify-center gap-2 rounded-[14px] bg-[#273896] px-8 py-3.5 text-[15px] font-bold text-white shadow-lg print:hidden"><Share2 className="size-4"/> Compartilhar extrato</button>
-    </main>
-  </div>;
-}
-
-function TransactionRow({t,hidden}:{t:Tx;hidden:boolean}) { const date=new Date(t.createdAt); const day=date.toLocaleDateString("pt-BR",{day:"2-digit"}); const month=date.toLocaleDateString("pt-BR",{month:"short"}).replace(".","").toUpperCase(); const fullDate=date.toLocaleDateString("pt-BR"); const title=t.category==="pix"&&t.kind==="in"?"PIX RECEBIDO":t.title; return <div className="grid grid-cols-[58px_minmax(0,1fr)_auto] gap-3 py-5"><div className="pt-1 text-center"><span className="block text-[23px] font-bold leading-none text-[#34363b]">{day}</span><span className="mt-1 block text-[14px] font-semibold text-[#555860]">{month}</span></div><div className="relative min-w-0 pl-5"><span className={`absolute left-0 top-2 size-2.5 rounded-full ${t.kind==="in"?"bg-[#438a58]":"bg-red-600"}`}/><p className="text-[15px] font-bold leading-tight text-[#25272c]">{title}</p><p className="mt-1 text-[14px] leading-snug text-[#696b72]">{t.counterpart}</p>{t.status==="Em análise" && <p className="mt-0.5 text-[13px] font-semibold text-[#b45309]">Em análise</p>}{t.reverted && <p className="mt-0.5 text-[13px] font-semibold text-[#777980]">Excluído do histórico</p>}<p className="text-[13px] text-[#777980]">Do dia {fullDate}</p><p className="text-[13px] text-[#777980]">Documento {t.id.slice(-7).replace(/\D/g,"") || "0000"}</p></div><p className={`self-center whitespace-nowrap text-[16px] font-medium tabular-nums ${t.kind==="in"?"text-[#438a58]":"text-red-600"}`}>{hidden?"R$ ••••":`${t.kind==="in"?"":"- "}${formatBRL(t.amount)}`}</p></div>; }
+      <button type="button" onClick={()=>window.print()} className="fixed bottom-[86px] left-1/2 z-20 flex -translate-x-1/2 items-center justify-center gap-2 rounded-[14px] bg-[#273896] px-8
