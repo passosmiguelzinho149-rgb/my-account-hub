@@ -7,7 +7,6 @@ import { useBank, useBalance } from "@/lib/bank";
 import { useSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { BrandHeader } from "@/components/app/BrandHeader";
-import { QuickAccessRail } from "@/components/app/QuickAccessRail";
 import { ServiceGlyph } from "@/components/app/ServiceGlyph";
 
 export const Route = createFileRoute("/app/")({
@@ -68,15 +67,16 @@ function HomeScreen() {
 
   const shortcuts = [
     { label: "Pix", to: "/app/pix", slug: "pix" },
-    { label: "Transferir por Pix", to: "/app/transferencias", slug: "transferencias" },
-    { label: "Ler código de barras", to: "/app/pagamentos", slug: "pagamentos" },
-    { label: "Pagar QR Code", to: "/app/pix/receber", slug: "buscador" },
+    { label: "Linhas de Crédito", to: "/app/credito", slug: "linhas-de-credito" },
+    { label: "Cartões", to: "/app/cartoes", slug: "cartoes" },
+    { label: "Open Finance", to: "/app/open-finance", slug: "open-finance" },
+    { label: "WhatsApp", to: "/app/chat", slug: "whatsapp" },
   ] as const;
 
   return (
     <div className="relative min-h-full bg-background text-foreground" onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} onTouchCancel={handleTouchEnd}>
       <div aria-live="polite" className="pointer-events-none absolute inset-x-0 top-0 z-50 flex justify-center overflow-hidden transition-[height] duration-150" style={{ height: `${pullDistance}px` }}>
-        <div className="mt-2 flex h-9 items-center gap-2 rounded-full bg-card px-3 text-xs font-semibold text-brand-red shadow-md">
+        <div className="mt-2 flex h-9 items-center gap-2 rounded-full bg-card px-3 text-xs font-semibold text-primary shadow-md">
           <span className={refreshing ? "animate-spin" : ""}>↻</span>
           {refreshing ? "Atualizando..." : pullDistance >= 52 ? "Solte para atualizar" : "Puxe para atualizar"}
         </div>
@@ -84,35 +84,35 @@ function HomeScreen() {
 
       <div className="transition-transform duration-150" style={{ transform: `translateY(${refreshing ? 54 : pullDistance}px)` }}>
         <BrandHeader>
-          <div className="px-5 pb-12 pt-2">
-            <h1 className="text-[22px] font-semibold leading-snug">Olá, {account.holder}</h1>
+          <div className="relative px-5 pb-14 pt-2">
+            <h1 className="text-[21px] font-bold uppercase leading-snug tracking-[-0.02em]">Olá, {account.holder}</h1>
             <p className="mt-2 text-[13px] font-medium leading-snug">{account.company}</p>
             <p className="mt-1 text-[13px] font-medium leading-snug">CNPJ: {account.cnpj}</p>
 
-            <section aria-label="Saldo da conta" className="mt-5 rounded-2xl border border-white/15 bg-primary-deep/40 px-5 py-5">
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-bank-label font-medium">
-                <span>Agência: <strong className="font-semibold">{account.branch}</strong></span>
-                <span>Conta: <strong className="font-semibold">{account.number}</strong></span>
+            <section aria-label="Saldo da conta" className="mt-5 rounded-lg border border-white/20 bg-white/15 px-4 py-4">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-bank-label font-semibold">
+                <span>Agência: {account.branch}</span>
+                <span>Conta: {account.number}</span>
               </div>
-              <p className="mt-5 text-bank-label font-medium">Saldo disponível</p>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+              <p className="mt-4 text-bank-label font-medium">Saldo disponível</p>
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
                 <div className="flex min-w-0 items-center gap-2">
-                  <p className="break-words text-bank-amount font-semibold tabular-nums">{balanceHidden ? hiddenValue : formatBRL(balance)}</p>
+                  <p className="break-words text-bank-amount font-bold tabular-nums">{balanceHidden ? hiddenValue : formatBRL(balance)}</p>
                   <Button variant="ghost" size="icon" onClick={toggleBalance} aria-label={balanceHidden ? "Mostrar saldo" : "Ocultar saldo"} aria-pressed={balanceHidden} className="size-8 shrink-0 text-inherit hover:bg-white/10 hover:text-inherit">
                     {balanceHidden ? <EyeOff className="size-5" strokeWidth={1.7} /> : <Eye className="size-5" strokeWidth={1.7} />}
                   </Button>
                 </div>
-                <Link to="/app/saldo" className="shrink-0 text-[13px] font-semibold underline underline-offset-4">Ver detalhes</Link>
+                <Link to="/app/saldo" className="shrink-0 text-[15px] font-semibold underline underline-offset-4">Ver detalhes</Link>
               </div>
             </section>
           </div>
         </BrandHeader>
 
-        <main className="relative mx-auto -mt-7 w-full max-w-[430px] rounded-t-[26px] bg-background px-4 pb-10 pt-0">
-          <section className="relative -mt-1 rounded-[22px] bg-card p-4 shadow-card">
+        <main className="relative mx-auto -mt-8 w-full max-w-[430px] rounded-t-[24px] bg-background px-4 pb-10 pt-5">
+          <section className="rounded-lg bg-card p-4 shadow-card">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-[17px] font-bold">Resumo diário</h2>
-              <span className="shrink-0 text-[15px] font-semibold tabular-nums text-muted-foreground/70">{now.toLocaleDateString("pt-BR")}</span>
+              <span className="shrink-0 text-[15px] font-semibold tabular-nums text-muted-foreground">{now.toLocaleDateString("pt-BR")}</span>
             </div>
             <dl className="mt-4 grid grid-cols-2 divide-x divide-border">
               <div className="min-w-0 pr-3">
@@ -128,40 +128,44 @@ function HomeScreen() {
                 <dd className="mt-2 break-words text-[15px] font-bold leading-tight tabular-nums">{balanceHidden ? hiddenValue : formatBRL(outflow)}</dd>
               </div>
             </dl>
-            <Link to="/app/extrato" className="mt-4 inline-flex items-center gap-1 text-[15px] font-bold text-link">Consultar extrato <ChevronRight className="size-5" strokeWidth={2.2} /></Link>
           </section>
 
-          <QuickAccessRail title="Acesso rápido">
-            {shortcuts.map(({ label, to, slug }) => (
-              <Link key={slug} to={to} draggable={false} className="flex min-h-[100px] w-[104px] shrink-0 snap-start flex-col items-start justify-between gap-2 rounded-xl border border-border bg-card px-3 py-3">
-                <ServiceGlyph slug={slug} className="size-8" />
-                <span className="text-[13px] font-medium leading-tight">{label}</span>
-              </Link>
-            ))}
-          </QuickAccessRail>
+          <Link to="/app/extrato" className="mt-3 inline-flex items-center gap-1 text-[15px] font-bold text-link underline underline-offset-4">
+            Consultar extrato <ChevronRight className="size-5" strokeWidth={2.4} />
+          </Link>
 
-          <section aria-label="Soluções para sua empresa" className="mt-6">
-            <h2 className="mb-3 px-1 text-[18px] font-bold">Soluções para sua empresa</h2>
+          <section aria-label="Soluções para sua empresa" className="mt-4">
+            <h2 className="mb-3 text-[17px] font-bold text-primary-deep">Soluções para sua empresa</h2>
             <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <Link to="/app/pix" className="flex h-[148px] w-[86%] shrink-0 snap-start overflow-hidden rounded-xl bg-card shadow-card">
-                <img src={pixMulher.url} alt="Pessoa utilizando o Pix" width={314} height={217} className="h-full w-[42%] shrink-0 bg-muted object-cover object-center" loading="eager" />
-                <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-3">
-                  <span className="text-[17px] font-bold leading-snug text-foreground">O Pix no Bradesco está ainda melhor</span>
-                  <span className="text-[13px] leading-snug text-muted-foreground">Pix com seguro contra golpe</span>
+              <Link to="/app/pix" className="flex min-h-[112px] w-[92%] shrink-0 snap-start items-stretch overflow-hidden rounded-lg bg-card shadow-card">
+                <img src={pixMulher.url} alt="Pessoa utilizando o Pix" width={314} height={217} className="h-auto w-[104px] shrink-0 bg-muted object-cover object-center" loading="eager" />
+                <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-3">
+                  <span className="text-[17px] font-bold leading-tight text-foreground">Pix</span>
+                  <span className="text-[14px] leading-snug text-foreground">Pague, receba e transfira a qualquer hora do dia.</span>
                 </div>
-                <ChevronRight className="my-auto mr-2 size-5 shrink-0 text-link" strokeWidth={2.2} />
               </Link>
-              <Link to="/app/servicos" className="flex h-[148px] w-[86%] shrink-0 snap-start flex-col justify-between rounded-xl bg-brand-gradient p-4 text-primary-foreground">
-                <span className="text-[10px] font-semibold uppercase tracking-[.12em] opacity-80">Serviços empresariais</span>
-                <span className="max-w-[220px] text-[17px] font-semibold leading-snug">Soluções e serviços para seu negócio</span>
-                <span className="inline-flex items-center gap-1 text-[13px] font-semibold">Ver serviços <ChevronRight className="size-4" strokeWidth={2.2} /></span>
+              <Link to="/app/servicos" className="flex min-h-[112px] w-[92%] shrink-0 snap-start flex-col justify-center gap-1 rounded-lg bg-primary p-4 text-primary-foreground">
+                <span className="text-[17px] font-bold leading-tight">Serviços da conta</span>
+                <span className="text-[14px] leading-snug">Tudo o que o seu negócio precisa em um só lugar.</span>
               </Link>
             </div>
-            <div className="mt-3 flex items-center justify-center gap-1.5" aria-hidden>
-              <span className="h-1.5 w-6 rounded-full bg-brand-red" />
-              <span className="size-1.5 rounded-full bg-border" />
-              <span className="size-1.5 rounded-full bg-border" />
+          </section>
+
+          <section aria-label="Acesso rápido" className="mt-5">
+            <h2 className="mb-3 text-[17px] font-bold text-primary-deep">Acesso rápido</h2>
+            <div className="grid grid-cols-3 gap-3">
+              {shortcuts.map(({ label, to, slug }) => (
+                <Link key={slug} to={to} className="flex min-h-[92px] flex-col items-center justify-start gap-2 rounded-lg border border-border bg-card px-2 py-3 text-center shadow-[0_1px_2px_rgba(28,28,34,.05)]">
+                  <ServiceGlyph slug={slug} className="size-9" />
+                  <span className="text-[12px] font-medium leading-tight text-foreground">{label}</span>
+                </Link>
+              ))}
             </div>
+          </section>
+
+          <section className="mt-5 rounded-lg bg-brand-navy p-4 text-white">
+            <p className="text-[17px] font-bold leading-snug">Precisou equilibrar as contas?</p>
+            <p className="mt-1 text-[14px] leading-snug text-white/90">Confira as condições de renegociação de acordo com a necessidade do seu negócio.</p>
           </section>
         </main>
       </div>
