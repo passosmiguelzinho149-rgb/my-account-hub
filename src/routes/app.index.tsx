@@ -110,4 +110,53 @@ function HomeScreen() {
 
             <section aria-label="Saldo da conta" className="mt-5 rounded-[20px] bg-white/[.22] px-5 py-5">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-bank-label font-medium">
-                <span>Agência: <strong className="font-semibold">{account.branch}</
+                <span>Agência: <strong className="font-semibold">{account.branch}</strong></span>
+                <span>Conta: <strong className="font-semibold">{account.number}</strong></span>
+              </div>
+              <p className="mt-5 text-bank-label font-medium">Saldo disponível</p>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <p className="break-words text-bank-amount font-semibold tabular-nums">{balanceHidden ? hiddenValue : formatBRL(balance)}</p>
+                  <Button variant="ghost" size="icon" onClick={toggleBalance} aria-label={balanceHidden ? "Mostrar saldo" : "Ocultar saldo"} aria-pressed={balanceHidden} className="size-8 shrink-0 text-inherit hover:bg-white/10 hover:text-inherit">
+                    {balanceHidden ? <EyeOff className="size-5" strokeWidth={1.7} /> : <Eye className="size-5" strokeWidth={1.7} />}
+                  </Button>
+                </div>
+                <Link to="/app/saldo" className="shrink-0 text-[13px] font-semibold">Ver detalhes</Link>
+              </div>
+            </section>
+          </div>
+        </header>
+
+        <main className="relative mx-auto -mt-7 w-full max-w-[430px] rounded-t-[26px] bg-background px-4 pb-10 pt-0">
+          <section className="relative -mt-1 rounded-[22px] bg-card p-4 shadow-card">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[17px] font-bold">Resumo diário</h2>
+              <span className="shrink-0 text-[15px] font-semibold tabular-nums text-muted-foreground/70">{now.toLocaleDateString("pt-BR")}</span>
+            </div>
+            <dl className="mt-4 grid grid-cols-2 divide-x divide-border">
+              <div className="min-w-0 pr-3">
+                <dt className="flex items-center gap-2 text-[15px] text-muted-foreground">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e7f6ee]"><ArrowUp className="size-4 text-income" strokeWidth={2.2} /></span>Entradas
+                </dt>
+                <dd className="mt-2 break-words text-[15px] font-bold leading-tight tabular-nums">{balanceHidden ? hiddenValue : formatBRL(inflow)}</dd>
+              </div>
+              <div className="min-w-0 pl-3">
+                <dt className="flex items-center gap-2 text-[15px] text-muted-foreground">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#fdeaea]"><ArrowDown className="size-4 text-destructive" strokeWidth={2.2} /></span>Saídas
+                </dt>
+                <dd className="mt-2 break-words text-[15px] font-bold leading-tight tabular-nums">{balanceHidden ? hiddenValue : formatBRL(outflow)}</dd>
+              </div>
+            </dl>
+            <Link to="/app/extrato" className="mt-4 inline-flex items-center gap-1 text-[15px] font-bold text-link">Consultar extrato <ChevronRight className="size-5" strokeWidth={2.2} /></Link>
+          </section>
+
+          <QuickAccessRail title="Acesso rápido">
+            {shortcuts.map(({ label, to, slug }) => (
+              <Link key={slug} to={to} draggable={false} className="flex min-h-[100px] w-[104px] shrink-0 snap-start flex-col items-start justify-between gap-2 rounded-xl border border-border bg-card px-3 py-3">
+                <ServiceGlyph slug={slug} className="size-8" />
+                <span className="text-[13px] font-medium leading-tight">{label}</span>
+              </Link>
+            ))}
+          </QuickAccessRail>
+
+          <section aria-label="Solu
