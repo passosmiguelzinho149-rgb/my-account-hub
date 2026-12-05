@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowUp, Bell, ChevronRight, CircleHelp, Eye, EyeOff } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, Eye, EyeOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import pixMulher from "@/assets/pix-mulher-enquadrada.webp.asset.json";
 import { account, formatBRL } from "@/lib/mock-data";
 import { useBank, useBalance } from "@/lib/bank";
 import { useSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
+import { BrandHeader } from "@/components/app/BrandHeader";
 import { QuickAccessRail } from "@/components/app/QuickAccessRail";
 import { ServiceGlyph } from "@/components/app/ServiceGlyph";
 
@@ -75,40 +76,20 @@ function HomeScreen() {
   return (
     <div className="relative min-h-full bg-background text-foreground" onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} onTouchCancel={handleTouchEnd}>
       <div aria-live="polite" className="pointer-events-none absolute inset-x-0 top-0 z-50 flex justify-center overflow-hidden transition-[height] duration-150" style={{ height: `${pullDistance}px` }}>
-        <div className="mt-2 flex h-9 items-center gap-2 rounded-full bg-card px-3 text-xs font-semibold text-primary shadow-md">
+        <div className="mt-2 flex h-9 items-center gap-2 rounded-full bg-card px-3 text-xs font-semibold text-brand-red shadow-md">
           <span className={refreshing ? "animate-spin" : ""}>↻</span>
           {refreshing ? "Atualizando..." : pullDistance >= 52 ? "Solte para atualizar" : "Puxe para atualizar"}
         </div>
       </div>
 
       <div className="transition-transform duration-150" style={{ transform: `translateY(${refreshing ? 54 : pullDistance}px)` }}>
-        <header className="bg-primary text-primary-foreground">
-          <div className="mobile-safe-top flex items-center justify-between gap-3 px-5 pb-4 pt-3">
-            <div className="flex min-w-0 items-center gap-2">
-              <img src="/bradesco-symbol.svg?v=white-1" alt="" aria-hidden className="h-7 w-7 shrink-0 object-contain" />
-              <div className="min-w-0 leading-none">
-                <span className="block truncate text-[19px] font-bold tracking-[-0.05em]">bradesco</span>
-                <span className="mt-1 block truncate text-[10px] font-medium leading-none">empresas e negócios</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
-              <Button asChild variant="ghost" size="icon" className="size-10 text-inherit hover:bg-white/10 hover:text-inherit">
-                <Link to="/app/chat" aria-label="Ajuda">
-                  <span className="grid size-7 place-items-center rounded-[6px] border-[1.6px] border-white/90"><CircleHelp className="size-5" strokeWidth={1.6} /></span>
-                </Link>
-              </Button>
-              <Link to="/app/notificacoes" aria-label="Notificações" className="grid size-10 place-items-center rounded-full hover:bg-white/10">
-                <Bell className="size-6" strokeWidth={1.7} />
-              </Link>
-            </div>
-          </div>
-
+        <BrandHeader>
           <div className="px-5 pb-12 pt-2">
             <h1 className="text-[22px] font-semibold leading-snug">Olá, {account.holder}</h1>
             <p className="mt-2 text-[13px] font-medium leading-snug">{account.company}</p>
             <p className="mt-1 text-[13px] font-medium leading-snug">CNPJ: {account.cnpj}</p>
 
-            <section aria-label="Saldo da conta" className="mt-5 rounded-[20px] bg-white/[.22] px-5 py-5">
+            <section aria-label="Saldo da conta" className="mt-5 rounded-2xl border border-white/15 bg-primary-deep/40 px-5 py-5">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-bank-label font-medium">
                 <span>Agência: <strong className="font-semibold">{account.branch}</strong></span>
                 <span>Conta: <strong className="font-semibold">{account.number}</strong></span>
@@ -121,11 +102,11 @@ function HomeScreen() {
                     {balanceHidden ? <EyeOff className="size-5" strokeWidth={1.7} /> : <Eye className="size-5" strokeWidth={1.7} />}
                   </Button>
                 </div>
-                <Link to="/app/saldo" className="shrink-0 text-[13px] font-semibold">Ver detalhes</Link>
+                <Link to="/app/saldo" className="shrink-0 text-[13px] font-semibold underline underline-offset-4">Ver detalhes</Link>
               </div>
             </section>
           </div>
-        </header>
+        </BrandHeader>
 
         <main className="relative mx-auto -mt-7 w-full max-w-[430px] rounded-t-[26px] bg-background px-4 pb-10 pt-0">
           <section className="relative -mt-1 rounded-[22px] bg-card p-4 shadow-card">
@@ -170,14 +151,14 @@ function HomeScreen() {
                 </div>
                 <ChevronRight className="my-auto mr-2 size-5 shrink-0 text-link" strokeWidth={2.2} />
               </Link>
-              <Link to="/app/servicos" className="flex h-[148px] w-[86%] shrink-0 snap-start flex-col justify-between rounded-xl bg-primary p-4 text-primary-foreground">
+              <Link to="/app/servicos" className="flex h-[148px] w-[86%] shrink-0 snap-start flex-col justify-between rounded-xl bg-brand-gradient p-4 text-primary-foreground">
                 <span className="text-[10px] font-semibold uppercase tracking-[.12em] opacity-80">Serviços empresariais</span>
                 <span className="max-w-[220px] text-[17px] font-semibold leading-snug">Soluções e serviços para seu negócio</span>
                 <span className="inline-flex items-center gap-1 text-[13px] font-semibold">Ver serviços <ChevronRight className="size-4" strokeWidth={2.2} /></span>
               </Link>
             </div>
             <div className="mt-3 flex items-center justify-center gap-1.5" aria-hidden>
-              <span className="h-1.5 w-6 rounded-full bg-primary" />
+              <span className="h-1.5 w-6 rounded-full bg-brand-red" />
               <span className="size-1.5 rounded-full bg-border" />
               <span className="size-1.5 rounded-full bg-border" />
             </div>
