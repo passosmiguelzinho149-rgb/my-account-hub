@@ -12,9 +12,11 @@ const PIX_VALUE = 132_500;
 const HIDDEN_DAYS = [
   { year: 2026, month: 10, day: 13 }, // 13/11/2026
   { year: 2026, month: 11, day: 4 }, // 04/12/2026
+  { year: 2026, month: 11, day: 2 }, // 02/12/2026
+  { year: 2026, month: 11, day: 5 }, // 05/12/2026
 ];
 /** Dias em que só o lançamento original de cada favorecido/valor fica. */
-const DEDUPE_DAYS = [{ year: 2026, month: 11, day: 2 }]; // 02/12/2026
+const DEDUPE_DAYS: DayRef[] = [];
 
 type DayRef = { year: number; month: number; day: number };
 
