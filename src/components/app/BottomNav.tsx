@@ -17,9 +17,9 @@ export function BottomNav() {
             <Link
               to={to}
               activeOptions={{ exact }}
-              className="group relative flex h-[54px] w-[66px] min-w-0 flex-col items-center justify-center gap-1 text-[#5f5f6b] transition-all duration-150 active:scale-[.96] data-[status=active]:font-semibold data-[status=active]:text-brand-red"
+              className="group relative flex h-[54px] w-[66px] min-w-0 flex-col items-center justify-center gap-1 text-[#5f5f6b] transition-all duration-150 active:scale-[.96] data-[status=active]:font-semibold data-[status=active]:text-primary-deep"
             >
-              <span className="absolute top-0 h-[3px] w-7 scale-x-0 rounded-b-full bg-brand-red transition-transform group-data-[status=active]:scale-x-100" aria-hidden />
+              <span className="absolute top-0 h-[3px] w-9 scale-x-0 rounded-b-full bg-primary-deep transition-transform group-data-[status=active]:scale-x-100" aria-hidden />
               <Icon className="size-[22px] transition-transform duration-150 group-data-[status=active]:scale-105" strokeWidth={1.7} aria-hidden />
               <span className="text-[10px] leading-tight">{label}</span>
             </Link>
