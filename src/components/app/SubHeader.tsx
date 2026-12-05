@@ -32,11 +32,11 @@ export function SubHeader({
     <header
       className={
         variant === "gradient"
-          ? "bg-brand-gradient text-primary-foreground"
-          : "bg-primary-deep text-white shadow-[0_8px_24px_rgba(168,7,38,.22)]"
+          ? "relative overflow-hidden bg-brand-gradient text-white"
+          : "relative overflow-hidden bg-primary-deep text-white"
       }
     >
-      <div className="grid min-h-[62px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
+      <div className="relative grid min-h-[62px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -53,7 +53,7 @@ export function SubHeader({
             <CircleHelp className="size-5" aria-hidden />
             <span className="relative">
               <Bell className="size-5" aria-hidden />
-              <span className="absolute -top-1.5 -right-1.5 grid size-4 place-items-center rounded-full bg-white text-[10px] font-bold text-brand-red">
+              <span className="absolute -top-1.5 -right-1.5 grid size-[17px] place-items-center rounded-full bg-brand-red text-[10px] font-bold text-white">
                 3
               </span>
             </span>
