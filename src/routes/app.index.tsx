@@ -20,24 +20,20 @@ export const Route = createFileRoute("/app/")({
   component: HomeScreen,
 });
 
-function BrandMark() {
+function BrandSymbol({ className = "" }: { className?: string }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <svg viewBox="0 0 24 24" aria-hidden className="size-8 shrink-0" fill="none">
-        <path
-          d="M3.4 20.4V11a8.6 8.6 0 0 1 17.2 0v9.4"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <path d="M12 5.2l3.5 4.7h-2.1l2.7 3.7H7.9l2.7-3.7H8.5z" fill="currentColor" />
-        <path d="M11.1 13.6h1.8v3.5h-1.8z" fill="currentColor" />
-      </svg>
-      <div className="leading-none">
-        <p className="text-[20px] font-bold tracking-[-0.05em]">bradesco</p>
-        <p className="mt-[3px] text-[10px] font-medium">empresas e negócios</p>
-      </div>
-    </div>
+    <svg viewBox="0 0 70 80" aria-hidden className={className} fill="none">
+      <path
+        d="M7 50C7 24 20 11 36 11s25 13 25 29c0 12-6 20-13 23"
+        stroke="currentColor"
+        strokeWidth="7.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M8 51c2 9 8 14 16 16" stroke="currentColor" strokeWidth="7.5" strokeLinecap="round" />
+      <rect x="28.5" y="49" width="5" height="18" rx="2.5" fill="currentColor" />
+      <rect x="35.5" y="49" width="5" height="18" rx="2.5" fill="currentColor" />
+    </svg>
   );
 }
 
@@ -108,7 +104,13 @@ function HomeScreen() {
           <div className="brand-arc -right-52 top-[48%] h-[560px] w-[560px]" aria-hidden />
 
           <div className="relative flex items-center justify-between">
-            <BrandMark />
+            <div className="flex items-center gap-2.5">
+              <BrandSymbol className="h-9 w-8 shrink-0 text-white" />
+              <div className="leading-none">
+                <p className="text-[20px] font-bold tracking-[-0.05em]">bradesco</p>
+                <p className="mt-[3px] text-[10px] font-medium">empresas e negócios</p>
+              </div>
+            </div>
             <div className="flex items-center gap-3">
               <Link to="/app/servicos" aria-label="Ajuda" className="grid size-10 place-items-center rounded-lg border border-white/80">
                 <HelpCircle className="size-[22px]" strokeWidth={1.7} aria-hidden />
@@ -176,37 +178,4 @@ function HomeScreen() {
             <h2 className="mb-3 text-[17px] font-bold text-primary-deep">Soluções para sua empresa</h2>
             <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <Link to="/app/pix" className="flex min-h-[112px] w-[92%] shrink-0 snap-start items-stretch overflow-hidden rounded-lg bg-card shadow-card">
-                <img src={pixMulher.url} alt="Pessoa utilizando o Pix" width={314} height={217} className="h-auto w-[104px] shrink-0 bg-muted object-cover object-center" loading="eager" />
-                <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-3">
-                  <span className="text-[17px] font-bold leading-tight text-foreground">Pix</span>
-                  <span className="text-[14px] leading-snug text-foreground">Pague, receba e transfira a qualquer hora do dia.</span>
-                </div>
-              </Link>
-              <Link to="/app/servicos" className="flex min-h-[112px] w-[92%] shrink-0 snap-start flex-col justify-center gap-1 rounded-lg bg-primary p-4 text-primary-foreground">
-                <span className="text-[17px] font-bold leading-tight">Serviços da conta</span>
-                <span className="text-[14px] leading-snug">Tudo o que o seu negócio precisa em um só lugar.</span>
-              </Link>
-            </div>
-          </section>
-
-          <section aria-label="Acesso rápido" className="mt-5">
-            <h2 className="mb-3 text-[17px] font-bold text-primary-deep">Acesso rápido</h2>
-            <div className="grid grid-cols-3 gap-3">
-              {shortcuts.map(({ label, to, slug }) => (
-                <Link key={label} to={to} className="flex min-h-[92px] flex-col items-center justify-start gap-2 rounded-lg border border-border bg-card px-2 py-3 text-center shadow-[0_1px_2px_rgba(28,28,34,.05)]">
-                  <ServiceGlyph slug={slug} className="size-9" />
-                  <span className="text-[12px] font-medium leading-tight text-foreground">{label}</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          <section className="mt-5 rounded-lg bg-brand-navy p-4 text-white">
-            <p className="text-[17px] font-bold leading-snug">Precisou equilibrar as contas?</p>
-            <p className="mt-1 text-[14px] leading-snug text-white/90">Confira as condições de renegociação de acordo com a necessidade do seu negócio.</p>
-          </section>
-        </main>
-      </div>
-    </div>
-  );
-}
+                <img src
