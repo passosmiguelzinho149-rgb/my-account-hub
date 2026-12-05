@@ -33,7 +33,7 @@ export function SubHeader({
       className={
         variant === "gradient"
           ? "bg-brand-gradient text-primary-foreground"
-          : "border-b border-white/10 bg-gradient-to-r from-[#10162f] via-[#172348] to-[#0b1024] text-white shadow-[0_8px_24px_rgba(11,16,36,.18)]"
+          : "bg-primary-deep text-white shadow-[0_8px_24px_rgba(168,7,38,.22)]"
       }
     >
       <div className="grid min-h-[62px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
@@ -53,7 +53,7 @@ export function SubHeader({
             <CircleHelp className="size-5" aria-hidden />
             <span className="relative">
               <Bell className="size-5" aria-hidden />
-              <span className="absolute -top-1.5 -right-1.5 grid size-4 place-items-center rounded-full bg-brand-red text-[10px] font-bold">
+              <span className="absolute -top-1.5 -right-1.5 grid size-4 place-items-center rounded-full bg-white text-[10px] font-bold text-brand-red">
                 3
               </span>
             </span>
