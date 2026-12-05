@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Lock, LockOpen, Menu, X } from "lucide-react";
+import { Lock, LockOpen, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSession } from "@/lib/session";
 import {
@@ -16,7 +16,7 @@ import SplashScreen from "@/components/SplashScreen";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Acessar conta — Bradesco Empresas e Negócios (demo)" },
+      { title: "Acessar conta — Bradesco Empresas e Negócios" },
       { name: "description", content: "Acesse sua conta Empresas e Negócios com senha." },
       { property: "og:title", content: "Acessar conta — Bradesco Empresas e Negócios" },
       { property: "og:description", content: "Acesse sua conta Empresas e Negócios com senha." },
@@ -26,7 +26,6 @@ export const Route = createFileRoute("/")({
   }),
   component: EntryScreen,
 });
-
 
 function EntryScreen() {
   const [showSplash, setShowSplash] = useState(true);
@@ -47,6 +46,7 @@ function LoginScreen() {
   const [pin, setPin] = useState("");
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
     if (hydrated && signedIn) void navigate({ to: "/app", replace: true });
   }, [hydrated, signedIn, navigate]);
@@ -101,60 +101,61 @@ function LoginScreen() {
     });
   };
 
-  const input = "mt-2 w-full rounded-xl border border-border bg-card px-3 py-3 text-center text-2xl tracking-[0.5em] text-card-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  const input = "mt-2 w-full rounded-lg border border-border bg-card px-3 py-3 text-center text-2xl tracking-[0.5em] text-card-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
   return (
-    <div className="fixed inset-0 h-[100dvh] overflow-hidden bg-[#f4f4f4] text-foreground">
-      <section className="relative h-[62dvh] overflow-hidden bg-brand-gradient px-6 pb-24 pt-[calc(1.25rem+env(safe-area-inset-top))] text-white">
-        <div aria-hidden className="absolute inset-0 opacity-30">
-          <div className="absolute left-[10%] top-[30%] size-72 rounded-full border-[42px] border-white/10" />
-          <div className="absolute -bottom-24 -right-16 size-80 rounded-full border-[50px] border-[#e81f4f]/40" />
-        </div>
-        <header className="relative flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <img src="/bradesco-symbol.svg" alt="" className="size-10 object-contain" />
-            <div className="leading-tight"><p className="text-xl font-bold">bradesco</p><p className="text-sm">empresas e negócios</p></div>
-          </div>
-          <div className="flex items-center gap-3">
-            <button type="button" aria-label="Ajuda" className="grid size-10 place-items-center rounded-full hover:bg-white/10"><span className="grid size-7 place-items-center rounded border border-white text-lg">?</span></button>
-            <button type="button" aria-label="Menu" className="grid size-10 place-items-center rounded-full hover:bg-white/10"><Menu className="size-7" /></button>
+    <div className="fixed inset-0 h-[100dvh] overflow-hidden bg-background text-foreground">
+      <section className="relative h-[54dvh] overflow-hidden bg-primary px-6 pb-24 pt-[calc(1.5rem+env(safe-area-inset-top))] text-white">
+        <header className="relative flex items-center gap-2">
+          <img src="/bradesco-symbol.svg" alt="" className="size-9 object-contain" />
+          <div className="leading-none">
+            <p className="text-[21px] font-bold tracking-[-0.05em]">bradesco</p>
+            <p className="mt-1 text-[11px] font-medium">empresas e negócios</p>
           </div>
         </header>
-        <h1 className="relative mt-[clamp(7rem,23dvh,11rem)] max-w-[280px] text-[30px] font-extrabold leading-[1.08]">Uma nova experiência para o seu negócio</h1>
+        <h1 className="relative mt-[clamp(4.5rem,16dvh,9rem)] max-w-[270px] text-[27px] font-semibold leading-[1.15] tracking-[-0.02em]">
+          Uma nova experiência para o seu negócio
+        </h1>
       </section>
 
-      <main className="absolute inset-x-0 top-[62dvh] z-10 mx-auto -translate-y-16 w-full max-w-md px-5 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <main className="absolute inset-x-0 top-[54dvh] z-10 mx-auto -translate-y-20 w-full max-w-md px-5 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         {step.name === "home" && (
-          <section className="rounded-sm bg-white p-5 shadow-[0_5px_18px_rgba(0,0,0,0.18)]">
-            <div className="flex flex-wrap items-center gap-2 text-[20px]">
-              <span className="font-medium">CPF</span><strong>••• 151 •••</strong>
-              <button type="button" onClick={() => setError("Conta mantida neste acesso.")} className="ml-auto text-base text-muted-foreground">Remover ↻</button>
+          <section className="rounded-xl bg-white p-5 shadow-[0_6px_24px_rgba(28,28,34,0.16)]">
+            <label htmlFor="cpf" className="text-[13px] font-semibold text-muted-foreground">CPF</label>
+            <div className="mt-2 flex items-center gap-2 rounded-lg border border-border px-3 py-3">
+              <input id="cpf" defaultValue="•••.151.•••-••" className="min-w-0 flex-1 bg-transparent text-[17px] font-semibold outline-none" />
+              <button type="button" onClick={() => setError("Conta mantida neste acesso.")} className="shrink-0 text-[13px] font-semibold text-link">Remover</button>
             </div>
-            <Button type="button" onClick={startPin} className="mt-5 h-auto w-full py-3.5 text-base font-bold">Entrar com senha</Button>
+            <Button type="button" onClick={startPin} className="mt-5 h-auto w-full rounded-lg bg-primary py-3.5 text-[16px] font-bold text-primary-foreground">
+              Acessar com senha
+            </Button>
           </section>
         )}
 
         {step.name === "pin" && (
-          <form className="rounded-xl bg-white p-5 shadow-xl" onSubmit={(e) => { e.preventDefault(); submitPin(); }}>
-            <div className="flex items-center justify-between"><h2 className="text-lg font-bold">Digite sua senha</h2><button type="button" onClick={() => setStep({ name: "home" })}><X className="size-5" /></button></div>
+          <form className="rounded-xl bg-white p-5 shadow-[0_6px_24px_rgba(28,28,34,0.16)]" onSubmit={(e) => { e.preventDefault(); submitPin(); }}>
+            <div className="flex items-center justify-between"><h2 className="text-[17px] font-bold">Digite sua senha</h2><button type="button" aria-label="Fechar" onClick={() => setStep({ name: "home" })}><X className="size-5" /></button></div>
             <input type="password" aria-label="Senha" inputMode="numeric" autoFocus maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} className={input} />
-            <button type="submit" className="mt-4 w-full rounded-md bg-[#3f3ba5] py-3.5 font-bold text-white">Continuar</button>
+            <button type="submit" className="mt-4 w-full rounded-lg bg-primary py-3.5 text-[16px] font-bold text-primary-foreground">Continuar</button>
           </form>
         )}
 
         {step.name === "code" && (
-          <form className="rounded-xl bg-white p-5 shadow-xl" onSubmit={(e) => { e.preventDefault(); submitCode(); }}>
-            <h2 className="text-lg font-bold">{step.purpose === "unlock" ? "Desbloquear conta" : "Chave de segurança"}</h2>
-            <p className="mt-2 rounded-lg bg-secondary p-3 text-sm">Código de verificação: <strong>{step.code}</strong></p>
-            <input inputMode="numeric" autoFocus maxLength={6} value={typed} onChange={(e) => setTyped(e.target.value.replace(/\D/g, ""))} className={input} />
-            <button type="submit" className="mt-4 w-full rounded-md bg-[#3f3ba5] py-3.5 font-bold text-white">Confirmar</button>
+          <form className="rounded-xl bg-white p-5 shadow-[0_6px_24px_rgba(28,28,34,0.16)]" onSubmit={(e) => { e.preventDefault(); submitCode(); }}>
+            <h2 className="text-[17px] font-bold">{step.purpose === "unlock" ? "Desbloquear conta" : "Chave de segurança"}</h2>
+            <p className="mt-2 rounded-lg bg-secondary p-3 text-[13px]">Código de verificação: <strong>{step.code}</strong></p>
+            <input inputMode="numeric" aria-label="Código" autoFocus maxLength={6} value={typed} onChange={(e) => setTyped(e.target.value.replace(/\D/g, ""))} className={input} />
+            <button type="submit" className="mt-4 w-full rounded-lg bg-primary py-3.5 text-[16px] font-bold text-primary-foreground">Confirmar</button>
           </form>
         )}
 
-        {error && <p role="alert" className="mt-4 text-center text-sm font-medium text-destructive">{error}</p>}
-        {security.locked && <button type="button" onClick={securityAction} className="mt-[clamp(2rem,8dvh,5rem)] flex w-full items-center justify-center gap-3 rounded-lg border border-[#3f3ba5] bg-white py-4 font-semibold text-[#3f3ba5]">
-          {security.locked ? <LockOpen className="size-6" /> : <Lock className="size-6" />} Desbloquear conta
-        </button>}
+        {error && <p role="alert" className="mt-4 text-center text-[13px] font-semibold text-destructive">{error}</p>}
+
+        {security.locked && (
+          <button type="button" onClick={securityAction} className="mt-[clamp(2rem,7dvh,4rem)] flex w-full items-center justify-center gap-3 rounded-lg border border-primary bg-white py-4 font-semibold text-primary">
+            {security.locked ? <LockOpen className="size-6" /> : <Lock className="size-6" />} Desbloquear conta
+          </button>
+        )}
       </main>
     </div>
   );
