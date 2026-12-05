@@ -1,12 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowUp, ChevronRight, Eye, EyeOff } from "lucide-react";
+import { ArrowDown, ArrowUp, Bell, ChevronRight, Eye, EyeOff, HelpCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import pixMulher from "@/assets/pix-mulher-enquadrada.webp.asset.json";
 import { account, formatBRL } from "@/lib/mock-data";
 import { useBank, useBalance } from "@/lib/bank";
 import { useSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
-import { BrandHeader } from "@/components/app/BrandHeader";
 import { ServiceGlyph } from "@/components/app/ServiceGlyph";
 
 export const Route = createFileRoute("/app/")({
@@ -20,6 +19,21 @@ export const Route = createFileRoute("/app/")({
   ] }),
   component: HomeScreen,
 });
+
+function BrandMark() {
+  return (
+    <div className="flex items-center gap-2">
+      <svg viewBox="0 0 24 24" aria-hidden className="size-7 shrink-0">
+        <path d="M12 2.6l6.4 8.5h-3.5l4.6 6.6H4.5l4.6-6.6H5.6z" fill="currentColor" />
+        <path d="M11 17.6h2v3.8h-2z" fill="currentColor" />
+      </svg>
+      <div className="leading-none">
+        <p className="text-[20px] font-bold tracking-[-0.05em]">bradesco</p>
+        <p className="mt-[3px] text-[10px] font-medium">empresas e negócios</p>
+      </div>
+    </div>
+  );
+}
 
 function HomeScreen() {
   const { transactions } = useBank();
@@ -67,10 +81,11 @@ function HomeScreen() {
 
   const shortcuts = [
     { label: "Pix", to: "/app/pix", slug: "pix" },
-    { label: "Linhas de Crédito", to: "/app/credito", slug: "linhas-de-credito" },
+    { label: "Transferir por Pix", to: "/app/pix/enviar", slug: "pix" },
+    { label: "Pagar boleto", to: "/app/pagamentos", slug: "pagamentos" },
     { label: "Cartões", to: "/app/cartoes", slug: "cartoes" },
+    { label: "Linhas de Crédito", to: "/app/credito", slug: "linhas-de-credito" },
     { label: "Open Finance", to: "/app/open-finance", slug: "open-finance" },
-    { label: "WhatsApp", to: "/app/chat", slug: "whatsapp" },
   ] as const;
 
   return (
@@ -83,13 +98,30 @@ function HomeScreen() {
       </div>
 
       <div className="transition-transform duration-150" style={{ transform: `translateY(${refreshing ? 54 : pullDistance}px)` }}>
-        <BrandHeader>
-          <div className="relative px-5 pb-14 pt-2">
+        <header className="relative overflow-hidden rounded-b-[22px] bg-[linear-gradient(178deg,#1b2a8f_0%,#2f2a94_34%,#6b2080_62%,#b0113f_84%,#cc092f_100%)] px-5 pb-14 pt-[calc(0.9rem+env(safe-area-inset-top))] text-white">
+          <div className="brand-arc -right-52 top-[46%] h-[560px] w-[560px]" aria-hidden />
+
+          <div className="relative flex items-center justify-between">
+            <BrandMark />
+            <div className="flex items-center gap-4">
+              <Link to="/app/servicos" aria-label="Ajuda" className="grid size-9 place-items-center rounded-md border border-white/70">
+                <HelpCircle className="size-5" strokeWidth={1.7} aria-hidden />
+              </Link>
+              <Link to="/app/notificacoes" aria-label="Notificações, 14 novas" className="relative grid size-9 place-items-center">
+                <Bell className="size-6" strokeWidth={1.7} aria-hidden />
+                <span className="absolute -right-1 -top-1 grid min-w-[20px] place-items-center rounded-full bg-[#e4002b] px-1 text-[11px] font-bold leading-[18px] text-white shadow">
+                  14
+                </span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="relative mt-5">
             <h1 className="text-[21px] font-bold uppercase leading-snug tracking-[-0.02em]">Olá, {account.holder}</h1>
             <p className="mt-2 text-[13px] font-medium leading-snug">{account.company}</p>
             <p className="mt-1 text-[13px] font-medium leading-snug">CNPJ: {account.cnpj}</p>
 
-            <section aria-label="Saldo da conta" className="mt-5 rounded-lg border border-white/20 bg-white/15 px-4 py-4">
+            <section aria-label="Saldo da conta" className="mt-5 rounded-lg border border-white/25 bg-white/15 px-4 py-4">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-bank-label font-semibold">
                 <span>Agência: {account.branch}</span>
                 <span>Conta: {account.number}</span>
@@ -106,7 +138,7 @@ function HomeScreen() {
               </div>
             </section>
           </div>
-        </BrandHeader>
+        </header>
 
         <main className="relative mx-auto -mt-8 w-full max-w-[430px] rounded-t-[24px] bg-background px-4 pb-10 pt-5">
           <section className="rounded-lg bg-card p-4 shadow-card">
@@ -155,7 +187,7 @@ function HomeScreen() {
             <h2 className="mb-3 text-[17px] font-bold text-primary-deep">Acesso rápido</h2>
             <div className="grid grid-cols-3 gap-3">
               {shortcuts.map(({ label, to, slug }) => (
-                <Link key={slug} to={to} className="flex min-h-[92px] flex-col items-center justify-start gap-2 rounded-lg border border-border bg-card px-2 py-3 text-center shadow-[0_1px_2px_rgba(28,28,34,.05)]">
+                <Link key={label} to={to} className="flex min-h-[92px] flex-col items-center justify-start gap-2 rounded-lg border border-border bg-card px-2 py-3 text-center shadow-[0_1px_2px_rgba(28,28,34,.05)]">
                   <ServiceGlyph slug={slug} className="size-9" />
                   <span className="text-[12px] font-medium leading-tight text-foreground">{label}</span>
                 </Link>
