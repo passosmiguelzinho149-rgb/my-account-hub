@@ -22,10 +22,16 @@ export const Route = createFileRoute("/app/")({
 
 function BrandMark() {
   return (
-    <div className="flex items-center gap-2">
-      <svg viewBox="0 0 24 24" aria-hidden className="size-7 shrink-0">
-        <path d="M12 2.6l6.4 8.5h-3.5l4.6 6.6H4.5l4.6-6.6H5.6z" fill="currentColor" />
-        <path d="M11 17.6h2v3.8h-2z" fill="currentColor" />
+    <div className="flex items-center gap-2.5">
+      <svg viewBox="0 0 24 24" aria-hidden className="size-8 shrink-0" fill="none">
+        <path
+          d="M3.4 20.4V11a8.6 8.6 0 0 1 17.2 0v9.4"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        <path d="M12 5.2l3.5 4.7h-2.1l2.7 3.7H7.9l2.7-3.7H8.5z" fill="currentColor" />
+        <path d="M11.1 13.6h1.8v3.5h-1.8z" fill="currentColor" />
       </svg>
       <div className="leading-none">
         <p className="text-[20px] font-bold tracking-[-0.05em]">bradesco</p>
@@ -98,30 +104,30 @@ function HomeScreen() {
       </div>
 
       <div className="transition-transform duration-150" style={{ transform: `translateY(${refreshing ? 54 : pullDistance}px)` }}>
-        <header className="relative overflow-hidden rounded-b-[22px] bg-[linear-gradient(178deg,#1b2a8f_0%,#2f2a94_34%,#6b2080_62%,#b0113f_84%,#cc092f_100%)] px-5 pb-14 pt-[calc(0.9rem+env(safe-area-inset-top))] text-white">
-          <div className="brand-arc -right-52 top-[46%] h-[560px] w-[560px]" aria-hidden />
+        <header className="relative overflow-hidden bg-[linear-gradient(179deg,#0e1a5e_0%,#1f2479_26%,#472189_48%,#7d1858_70%,#a80f40_86%,#c40834_100%)] px-5 pb-16 pt-[calc(0.9rem+env(safe-area-inset-top))] text-white">
+          <div className="brand-arc -right-52 top-[48%] h-[560px] w-[560px]" aria-hidden />
 
           <div className="relative flex items-center justify-between">
             <BrandMark />
-            <div className="flex items-center gap-4">
-              <Link to="/app/servicos" aria-label="Ajuda" className="grid size-9 place-items-center rounded-md border border-white/70">
-                <HelpCircle className="size-5" strokeWidth={1.7} aria-hidden />
+            <div className="flex items-center gap-3">
+              <Link to="/app/servicos" aria-label="Ajuda" className="grid size-10 place-items-center rounded-lg border border-white/80">
+                <HelpCircle className="size-[22px]" strokeWidth={1.7} aria-hidden />
               </Link>
-              <Link to="/app/notificacoes" aria-label="Notificações, 14 novas" className="relative grid size-9 place-items-center">
-                <Bell className="size-6" strokeWidth={1.7} aria-hidden />
-                <span className="absolute -right-1 -top-1 grid min-w-[20px] place-items-center rounded-full bg-[#e4002b] px-1 text-[11px] font-bold leading-[18px] text-white shadow">
-                  14
+              <Link to="/app/notificacoes" aria-label="Notificações" className="relative grid size-10 place-items-center">
+                <Bell className="size-[26px]" strokeWidth={1.7} aria-hidden />
+                <span className="absolute right-0 top-0 grid min-w-[19px] place-items-center rounded-full bg-[#e4002b] px-1 text-[11px] font-bold leading-[18px] text-white shadow">
+                  9
                 </span>
               </Link>
             </div>
           </div>
 
           <div className="relative mt-5">
-            <h1 className="text-[21px] font-bold uppercase leading-snug tracking-[-0.02em]">Olá, {account.holder}</h1>
+            <h1 className="text-[21px] font-bold uppercase leading-[1.2] tracking-[-0.02em]">Olá, {account.holder}</h1>
             <p className="mt-2 text-[13px] font-medium leading-snug">{account.company}</p>
             <p className="mt-1 text-[13px] font-medium leading-snug">CNPJ: {account.cnpj}</p>
 
-            <section aria-label="Saldo da conta" className="mt-5 rounded-lg border border-white/25 bg-white/15 px-4 py-4">
+            <section aria-label="Saldo da conta" className="mt-5 rounded-lg border border-white/25 bg-white/20 px-4 py-4">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-bank-label font-semibold">
                 <span>Agência: {account.branch}</span>
                 <span>Conta: {account.number}</span>
@@ -140,7 +146,7 @@ function HomeScreen() {
           </div>
         </header>
 
-        <main className="relative mx-auto -mt-8 w-full max-w-[430px] rounded-t-[24px] bg-background px-4 pb-10 pt-5">
+        <main className="relative mx-auto -mt-8 w-full max-w-[430px] rounded-t-[22px] bg-background px-4 pb-10 pt-5">
           <section className="rounded-lg bg-card p-4 shadow-card">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-[17px] font-bold">Resumo diário</h2>
