@@ -112,6 +112,21 @@ function normalizeKey(value: string, type: KeyKind): string {
   return trimmed.toLowerCase();
 }
 
+/** Versão mascarada para exibir na confirmação. */
+function maskKey(value: string, type: KeyKind): string {
+  const d = value.replace(/\D/g, "");
+  if (type === "cpf") return d.length === 11 ? `***.***.***-${d.slice(-2)}` : value;
+  if (type === "cnpj") return d.length === 14 ? `**.***.***/****-${d.slice(-2)}` : value;
+  if (type === "phone") return d.length >= 10 ? `(${d.slice(0, 2)}) ${"*".repeat(d.length - 6)}${d.slice(-4)}` : value;
+  if (type === "email") {
+    const [user, domain] = value.split("@");
+    if (!user || !domain) return value;
+    return `${user.slice(0, 2)}***@${domain}`;
+  }
+  if (type === "evp") return value.length > 12 ? `${value.slice(0, 8)}-****-****-****-${value.slice(-4)}` : value;
+  return value;
+}
+
 function keyError(value: string, type: KeyKind): string | null {
   const trimmed = value.trim();
   if (!trimmed) return "Informe a chave Pix de quem vai receber.";
@@ -135,6 +150,11 @@ type Lookup = {
   bank?: string;
 };
 
+type Pending = {
+  payee: { key: string; type: Exclude<KeyKind, "none">; display: string; name?: string; bank?: string };
+  value: number;
+};
+
 function EnviarPix() {
   const navigate = useNavigate();
   const balance = useBalance();
@@ -148,7 +168,7 @@ function EnviarPix() {
   const [description, setDescription] = useState("");
   const [scheduledFor, setScheduledFor] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState<{ payee: { key: string; type: Exclude<KeyKind, "none"> }; value: number } | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
   const [sending, setSending] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [confirmationPassword, setConfirmationPassword] = useState("");
@@ -213,8 +233,15 @@ function EnviarPix() {
       setError("Informe um valor maior que zero.");
       return;
     }
+    const matched = lookup.status === "found" && lookup.forKey === targetKey.trim();
     setPending({
-      payee: { key: normalizeKey(targetKey, targetKind), type: targetKind as Exclude<KeyKind, "none"> },
+      payee: {
+        key: normalizeKey(targetKey, targetKind),
+        type: targetKind as Exclude<KeyKind, "none">,
+        display: targetKey,
+        ...(matched && lookup.name ? { name: lookup.name } : {}),
+        ...(matched && lookup.bank ? { bank: lookup.bank } : {}),
+      },
       value,
     });
   };
@@ -268,6 +295,7 @@ function EnviarPix() {
         extraRows: [
           { label: "Chave Pix", value: pending.payee.key },
           { label: "Tipo de chave", value: KEY_LABELS[pending.payee.type] },
+          ...(pending.payee.name ? [{ label: "Favorecido", value: pending.payee.name }] : []),
           { label: "ID da transferência Asaas", value: transfer.id },
           { label: "Status informado pelo Asaas", value: transfer.status ?? "Pendente de confirmação" },
         ],
@@ -341,68 +369,81 @@ function EnviarPix() {
   }
 
   if (pending) {
+    const linha = (label: string, value: string) => (
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 px-4 py-3">
+        <dt className="text-[13px] leading-snug text-[#6b6e75]">{label}</dt>
+        <dd className="break-words text-right text-[13px] font-semibold leading-snug text-[#23252a]">{value}</dd>
+      </div>
+    );
+
     return (
       <>
-        <SubHeader title="Confirmar Pix" fallbackTo="/app/pix" compactActions />
-        <main className="px-4 py-5">
-          <p className="text-sm text-muted-foreground">Você está enviando</p>
-          <p className="text-3xl font-bold tabular-nums">{formatBRL(pending.value)}</p>
+        <SubHeader title="Confirmar Pix" variant="deep" compactActions />
+        <main className="bg-[#f4f5f7] px-4 pb-10 pt-4">
+          <section className="rounded-xl border border-[#dedfe3] bg-white px-4 py-5 text-center shadow-sm">
+            <p className="text-[13px] font-medium text-[#5c5f66]">Você está enviando</p>
+            <p className="mt-1 text-[32px] font-extrabold leading-none tabular-nums text-[#1a1c22]">{formatBRL(pending.value)}</p>
+            <p className="mt-2 text-xs text-[#777980]">Confira os dados antes de confirmar</p>
+          </section>
 
-          <dl className="mt-5 divide-y divide-border rounded-xl border border-border bg-card px-4 shadow-card">
-            {[
-              { label: "Tipo de chave", value: KEY_LABELS[pending.payee.type] },
-              { label: "Chave Pix de destino", value: pending.payee.key },
-              ...(scheduledFor
-                ? [{ label: "Agendado para", value: new Date(`${scheduledFor}T12:00:00`).toLocaleDateString("pt-BR") }]
-                : [{ label: "Execução", value: "Assim que o Asaas processar" }]),
-              ...(description.trim() ? [{ label: "Descrição", value: description.trim() }] : []),
-            ].map((row) => (
-              <div key={row.label} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 py-3">
-                <dt className="text-sm text-muted-foreground">{row.label}</dt>
-                <dd className="text-right text-sm font-medium break-words">{row.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <section className="mt-3 overflow-hidden rounded-xl border border-[#dedfe3] bg-white shadow-sm">
+            <h2 className="border-b border-[#eceef2] bg-[#fafafb] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-[#4a4d54]">Dados de quem recebe</h2>
+            <dl className="divide-y divide-[#f0f1f4]">
+              {pending.payee.name ? linha("Nome", pending.payee.name.toUpperCase()) : null}
+              {linha(KEY_LABELS[pending.payee.type], maskKey(pending.payee.display, pending.payee.type))}
+              {pending.payee.bank ? linha("Instituição", pending.payee.bank) : null}
+            </dl>
+          </section>
 
-          <label className="mt-5 block">
-            <span className="text-sm font-medium">Senha de confirmação</span>
+          <section className="mt-3 overflow-hidden rounded-xl border border-[#dedfe3] bg-white shadow-sm">
+            <h2 className="border-b border-[#eceef2] bg-[#fafafb] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-[#4a4d54]">Dados da transação</h2>
+            <dl className="divide-y divide-[#f0f1f4]">
+              {linha("Forma de envio", "Pix")}
+              {linha("Tipo de chave", KEY_LABELS[pending.payee.type])}
+              {scheduledFor
+                ? linha("Agendado para", new Date(`${scheduledFor}T12:00:00`).toLocaleDateString("pt-BR"))
+                : linha("Quando", "Agora")}
+              {description.trim() ? linha("Descrição", description.trim()) : null}
+            </dl>
+          </section>
+
+          <label className="mt-4 block">
+            <span className="text-[13px] font-semibold text-[#3d4046]">Senha de confirmação</span>
             <input
               type="password"
               autoComplete="current-password"
               value={confirmationPassword}
               onChange={(e) => setConfirmationPassword(e.target.value)}
               placeholder="Digite sua senha secreta"
-              className="mt-1.5 w-full rounded-lg border border-border bg-card px-3 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-[#1B4FD8]"
+              className="mt-1.5 w-full rounded-lg border border-[#d5d7dd] bg-white px-3 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-[#1B4FD8]"
             />
           </label>
 
           {confirmError && (
-            <p role="alert" className="mt-4 rounded-xl border border-brand-red/40 bg-secondary px-3 py-3 text-sm font-medium leading-relaxed text-brand-red">
+            <p role="alert" className="mt-4 rounded-lg border border-[#f0c2cc] bg-[#fdeef1] px-3 py-3 text-[13px] font-medium leading-relaxed text-[#a3123a]">
               {confirmError}
             </p>
           )}
 
-          <div className="mt-6 space-y-3">
-            <button
-              type="button"
-              onClick={confirm}
-              disabled={sending}
-              className="w-full rounded-full bg-[#1B4FD8] py-3.5 text-base font-semibold text-white transition-transform active:scale-95 disabled:opacity-70"
-            >
-              {sending ? "Enviando..." : "Confirmar e enviar"}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPending(null);
-                setConfirmationPassword("");
-                setConfirmError(null);
-              }}
-              className="w-full rounded-full border border-border py-3.5 text-base font-medium"
-            >
-              Voltar e corrigir
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={confirm}
+            disabled={sending}
+            className="mt-5 w-full rounded-full bg-[#1B4FD8] py-3.5 text-base font-bold text-white transition-transform active:scale-95 disabled:opacity-70"
+          >
+            {sending ? "Enviando..." : "Confirmar e enviar"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPending(null);
+              setConfirmationPassword("");
+              setConfirmError(null);
+            }}
+            className="mt-3 w-full py-2 text-sm font-semibold text-[#1B4FD8]"
+          >
+            Voltar e corrigir
+          </button>
         </main>
       </>
     );
