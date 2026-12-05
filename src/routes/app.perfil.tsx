@@ -24,6 +24,17 @@ export const Route = createFileRoute("/app/perfil")({
   component: ProfileScreen,
 });
 
+function BrandSymbol({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden fill="none" className={className}>
+      <path d="M4.6 17.9a7.6 7.6 0 1 1 14.8 0" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M12 6.1 16.9 14H7.1z" fill="currentColor" stroke="currentColor" strokeWidth="0.6" strokeLinejoin="round" />
+      <rect x="10.3" y="13.3" width="1.5" height="7.1" rx="0.5" fill="currentColor" />
+      <rect x="12.2" y="13.3" width="1.5" height="7.1" rx="0.5" fill="currentColor" />
+    </svg>
+  );
+}
+
 const cards = [
   { label: "Dados pessoais", to: "/app/perfil", Icon: IdCard },
   { label: "Dados da empresa", to: "/app/perfil", Icon: FileText },
@@ -57,7 +68,7 @@ function ProfileScreen() {
         <div className="brand-arc -right-48 top-10 h-[420px] w-[420px]" aria-hidden />
 
         <div className="relative flex items-center gap-2">
-          <img src="/bradesco-symbol-white.svg" alt="" aria-hidden className="size-8 object-contain" />
+          <BrandSymbol className="size-9 shrink-0 text-white" />
           <div className="leading-none">
             <p className="text-[19px] font-bold tracking-[-0.045em]">bradesco</p>
             <p className="mt-[3px] text-[10px] font-medium">empresas e negócios</p>
