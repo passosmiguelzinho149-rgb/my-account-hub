@@ -6,8 +6,9 @@ import { useUnreadCount } from "@/lib/bank";
 export function BrandHeader({ children }: { children?: ReactNode }) {
   const unreadCount = useUnreadCount();
   return (
-    <header className="bg-brand-gradient text-primary-foreground">
-      <div className="mobile-safe-top flex items-center justify-between gap-3 px-5 pb-4 pt-3">
+    <header className="relative overflow-hidden bg-brand-gradient text-white">
+      <img src="/bradesco-symbol-white.svg" alt="" aria-hidden className="brand-watermark -right-14 -top-6 h-56 w-56 object-contain" />
+      <div className="mobile-safe-top relative flex items-center justify-between gap-3 px-5 pb-4 pt-3">
         <div className="flex min-w-0 items-center gap-2">
           <img src="/bradesco-symbol-white.svg" alt="" aria-hidden className="h-7 w-7 shrink-0 object-contain" />
           <span className="min-w-0 leading-none">
@@ -24,7 +25,7 @@ export function BrandHeader({ children }: { children?: ReactNode }) {
           <Link to="/app/notificacoes" aria-label="Notificações" className="relative grid size-10 place-items-center rounded-full transition-colors hover:bg-white/10">
             <Bell className="size-6" strokeWidth={1.7} />
             {unreadCount > 0 && (
-              <span className="absolute right-0.5 top-0.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-white px-1 text-[8px] font-bold text-brand-red ring-2 ring-primary">
+              <span className="absolute right-1 top-1 grid min-h-[17px] min-w-[17px] place-items-center rounded-full bg-brand-red px-1 text-[9px] font-bold text-white">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             )}
