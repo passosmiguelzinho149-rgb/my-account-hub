@@ -54,7 +54,7 @@ function ProfileScreen() {
         <div className="brand-arc -right-48 top-10 h-[420px] w-[420px]" aria-hidden />
 
         <div className="relative flex items-center gap-2">
-          <BrandSymbol className="h-10 w-9 shrink-0 text-white" />
+          <BrandSymbol className="h-7 w-auto shrink-0 text-white" />
           <div className="leading-none">
             <p className="text-[19px] font-bold tracking-[-0.045em]">bradesco</p>
             <p className="mt-[3px] text-[10px] font-medium">empresas e negócios</p>

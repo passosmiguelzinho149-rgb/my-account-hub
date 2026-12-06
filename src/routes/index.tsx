@@ -111,7 +111,7 @@ function LoginScreen() {
       <img src="/bradesco-symbol-white.png" alt="" aria-hidden className="brand-watermark -bottom-10 -left-16 h-64 w-52 object-contain" />
 
       <header className="relative flex items-center gap-2 px-6 pt-[calc(1.5rem+env(safe-area-inset-top))]">
-        <img src="/bradesco-symbol-white.png" alt="" aria-hidden className="h-11 w-11 shrink-0 object-contain" />
+        <img src="/bradesco-symbol-white.png" alt="" aria-hidden className="h-9 w-auto shrink-0 object-contain" />
         <div className="leading-none">
           <p className="text-[21px] font-bold tracking-[-0.045em]">bradesco</p>
           <p className="mt-1 text-[11px] font-medium">empresas e negócios</p>

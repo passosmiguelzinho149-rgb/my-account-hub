@@ -92,7 +92,7 @@ function HomeScreen() {
 
           <div className="relative flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <BrandSymbol className="h-9 w-8 shrink-0 text-white" />
+              <BrandSymbol className="h-6 w-auto shrink-0 text-white" />
               <div className="leading-none">
                 <p className="text-[20px] font-bold tracking-[-0.05em]">bradesco</p>
                 <p className="mt-[3px] text-[10px] font-medium">empresas e negócios</p>
