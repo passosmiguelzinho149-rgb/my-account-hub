@@ -26,6 +26,8 @@ function CartoesScreen() {
   const [panel, setPanel] = useState<"none" | "limit">("none");
   const [limitInput, setLimitInput] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // Exibição demonstrativa: usado zerado apenas nesta tela de cartões.
+  const displayedUsed = 0;
   if (!physical) return <><SubHeader title="Cartões" compactActions /><main className="p-5 text-sm text-muted-foreground">Nenhum cartão cadastrado.</main></>;
   const numberFor = (c: Card) => demoNumbers[Math.max(0, cards.findIndex((item) => item.id === c.id)) % demoNumbers.length] ?? demoNumbers[0];
   const saveLimit = () => {
@@ -109,8 +111,8 @@ function CartoesScreen() {
       <section className="rounded-2xl border border-[#ECECEF] p-4">
         <div className="mb-3 flex items-center justify-between"><div><h2 className="font-bold">Limite do cartão</h2><p className="mt-1 text-xs text-[#777982]">Valores atuais cadastrados</p></div><WalletCards className="size-5 text-[#CC092F]"/></div>
         <div className="flex items-baseline justify-between gap-2"><span className="text-2xl font-bold tabular-nums">{formatBRL(physical.limit)}</span><span className="text-xs text-[#777982]">Limite total</span></div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#ECECEF]"><div className="h-full rounded-full bg-[#CC092F]" style={{width:`${Math.min(100, physical.limit > 0 ? physical.used / physical.limit * 100 : 0)}%`}}/></div>
-        <div className="mt-2 flex justify-between text-xs text-[#777982]"><span>Usado: {formatBRL(physical.used)}</span><span>Disponível: {formatBRL(Math.max(0, physical.limit - physical.used))}</span></div>
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#ECECEF]"><div className="h-full rounded-full bg-[#CC092F]" style={{width:`${Math.min(100, physical.limit > 0 ? displayedUsed / physical.limit * 100 : 0)}%`}}/></div>
+        <div className="mt-2 flex justify-between text-xs text-[#777982]"><span>Usado: {formatBRL(displayedUsed)}</span><span>Disponível: {formatBRL(Math.max(0, physical.limit - displayedUsed))}</span></div>
       </section>
       {panel === "limit" && <section className="rounded-xl border border-[#ECECEF] p-4"><h3 className="font-bold">Ajustar limite do cartão físico</h3><Field label="Novo limite (R$)" inputMode="decimal" value={limitInput} onChange={(e) => setLimitInput(e.target.value)}/>{error && <ErrorNote>{error}</ErrorNote>}<PrimaryButton onClick={saveLimit}>Salvar limite</PrimaryButton></section>}
       <section>
