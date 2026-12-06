@@ -26,22 +26,7 @@ export const Route = createFileRoute("/")({
   component: EntryScreen,
 });
 
-function BrandSymbol({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 70 80" aria-hidden className={className} fill="none">
-      <path
-        d="M7 50C7 24 20 11 36 11s25 13 25 29c0 12-6 20-13 23"
-        stroke="currentColor"
-        strokeWidth="7.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M8 51c2 9 8 14 16 16" stroke="currentColor" strokeWidth="7.5" strokeLinecap="round" />
-      <rect x="28.5" y="49" width="5" height="18" rx="2.5" fill="currentColor" />
-      <rect x="35.5" y="49" width="5" height="18" rx="2.5" fill="currentColor" />
-    </svg>
-  );
-}
+
 
 function EntryScreen() {
   const [showSplash, setShowSplash] = useState(true);
@@ -123,10 +108,10 @@ function LoginScreen() {
   return (
     <div className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-brand-gradient text-white">
       <div className="brand-arc -right-56 top-[38%] h-[640px] w-[640px]" aria-hidden />
-      <BrandSymbol className="brand-watermark -bottom-10 -left-16 h-64 w-52 text-white" />
+      <img src="/bradesco-symbol-white.svg" alt="" aria-hidden className="brand-watermark -bottom-10 -left-16 h-64 w-52 object-contain" />
 
       <header className="relative flex items-center gap-2 px-6 pt-[calc(1.5rem+env(safe-area-inset-top))]">
-        <BrandSymbol className="h-11 w-10 shrink-0 text-white" />
+        <img src="/bradesco-symbol-white.svg" alt="" aria-hidden className="h-11 w-11 shrink-0 object-contain" />
         <div className="leading-none">
           <p className="text-[21px] font-bold tracking-[-0.045em]">bradesco</p>
           <p className="mt-1 text-[11px] font-medium">empresas e negócios</p>
