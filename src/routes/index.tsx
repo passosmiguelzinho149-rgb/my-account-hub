@@ -108,7 +108,6 @@ function LoginScreen() {
   return (
     <div className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-brand-gradient text-white">
       <div className="brand-arc -right-56 top-[38%] h-[640px] w-[640px]" aria-hidden />
-      <img src="/bradesco-symbol-white.png" alt="" aria-hidden className="brand-watermark -bottom-10 -left-16 h-64 w-52 object-contain" />
 
       <header className="relative flex items-center gap-2 px-6 pt-[calc(1.5rem+env(safe-area-inset-top))]">
         <img src="/bradesco-symbol-white.png" alt="" aria-hidden className="h-9 w-auto shrink-0 object-contain" />
