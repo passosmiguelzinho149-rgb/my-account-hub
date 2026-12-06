@@ -7,10 +7,10 @@ export function BrandHeader({ children }: { children?: ReactNode }) {
   const unreadCount = useUnreadCount();
   return (
     <header className="relative overflow-hidden bg-brand-gradient text-white">
-      <img src="/bradesco-symbol-white.svg" alt="" aria-hidden className="brand-watermark -right-14 -top-6 h-56 w-56 object-contain" />
+      <img src="/bradesco-symbol-white.png" alt="" aria-hidden className="brand-watermark -right-14 -top-6 h-56 w-56 object-contain" />
       <div className="mobile-safe-top relative flex items-center justify-between gap-3 px-5 pb-4 pt-3">
         <div className="flex min-w-0 items-center gap-2">
-          <img src="/bradesco-symbol-white.svg" alt="" aria-hidden className="h-7 w-7 shrink-0 object-contain" />
+          <img src="/bradesco-symbol-white.png" alt="" aria-hidden className="h-7 w-7 shrink-0 object-contain" />
           <span className="min-w-0 leading-none">
             <span className="block truncate text-[19px] font-bold tracking-[-0.045em] text-white">bradesco</span>
             <span className="mt-1 block truncate text-[10px] font-medium leading-none text-white/90">empresas e negócios</span>

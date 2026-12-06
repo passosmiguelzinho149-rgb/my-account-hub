@@ -18,20 +18,7 @@ export const Route = createFileRoute("/app/perfil")({
 });
 
 function BrandSymbol({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 70 80" aria-hidden className={className} fill="none">
-      <path
-        d="M7 50C7 24 20 11 36 11s25 13 25 29c0 12-6 20-13 23"
-        stroke="currentColor"
-        strokeWidth="7.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M8 51c2 9 8 14 16 16" stroke="currentColor" strokeWidth="7.5" strokeLinecap="round" />
-      <rect x="28.5" y="49" width="5" height="18" rx="2.5" fill="currentColor" />
-      <rect x="35.5" y="49" width="5" height="18" rx="2.5" fill="currentColor" />
-    </svg>
-  );
+  return <img src="/bradesco-symbol-white.png" alt="" aria-hidden className={`${className} object-contain`} />;
 }
 
 const cards = [

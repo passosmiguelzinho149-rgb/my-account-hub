@@ -18,7 +18,7 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <img src="/bradesco-symbol.svg" alt="" aria-hidden className="mx-auto mb-6 h-10 w-10 object-contain" />
+        <img src="/bradesco-symbol-black.png" alt="" aria-hidden className="mx-auto mb-6 h-10 w-10 object-contain" />
         <h1 className="text-7xl font-bold tracking-tight text-primary">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Página não encontrada</h2>
         <p className="mt-2 text-sm text-muted-foreground">A página não existe ou foi movida.</p>
@@ -35,7 +35,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <img src="/bradesco-symbol.svg" alt="" aria-hidden className="mx-auto mb-6 h-10 w-10 object-contain" />
+        <img src="/bradesco-symbol-black.png" alt="" aria-hidden className="mx-auto mb-6 h-10 w-10 object-contain" />
         <h1 className="text-xl font-semibold tracking-tight text-foreground">Esta página não carregou</h1>
         <p className="mt-2 text-sm text-muted-foreground">Ocorreu um erro. Tente novamente ou volte ao início.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -72,7 +72,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.cdnfonts.com/css/bradesco-sans" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" },
-      { rel: "icon", href: "/app-icon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],

@@ -21,20 +21,7 @@ export const Route = createFileRoute("/app/")({
 });
 
 function BrandSymbol({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 70 80" aria-hidden className={className} fill="none">
-      <path
-        d="M7 50C7 24 20 11 36 11s25 13 25 29c0 12-6 20-13 23"
-        stroke="currentColor"
-        strokeWidth="7.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M8 51c2 9 8 14 16 16" stroke="currentColor" strokeWidth="7.5" strokeLinecap="round" />
-      <rect x="28.5" y="49" width="5" height="18" rx="2.5" fill="currentColor" />
-      <rect x="35.5" y="49" width="5" height="18" rx="2.5" fill="currentColor" />
-    </svg>
-  );
+  return <img src="/bradesco-symbol-white.png" alt="" aria-hidden className={`${className} object-contain`} />;
 }
 
 function HomeScreen() {
@@ -178,7 +165,7 @@ function HomeScreen() {
             <h2 className="mb-3 text-[17px] font-bold text-primary-deep">Soluções para sua empresa</h2>
             <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <Link to="/app/pix" className="flex min-h-[112px] w-[92%] shrink-0 snap-start items-stretch overflow-hidden rounded-lg bg-card shadow-card">
-                <img src={pixMulher.url} alt="Pessoa utilizando o Pix" width={314} height={217} className="h-auto w-[104px] shrink-0 bg-muted object-cover object-center" loading="e ager" />
+                <img src={pixMulher.url} alt="Pessoa utilizando o Pix" width={314} height={217} className="h-auto w-[104px] shrink-0 bg-muted object-cover object-center" loading="eager" />
                 <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-3">
                   <span className="text-[17px] font-bold leading-tight text-foreground">Pix</span>
                   <span className="text-[14px] leading-snug text-foreground">Pague, receba e transfira a qualquer hora do dia.</span>
