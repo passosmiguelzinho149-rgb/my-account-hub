@@ -178,4 +178,4 @@ function HomeScreen() {
             <h2 className="mb-3 text-[17px] font-bold text-primary-deep">Soluções para sua empresa</h2>
             <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <Link to="/app/pix" className="flex min-h-[112px] w-[92%] shrink-0 snap-start items-stretch overflow-hidden rounded-lg bg-card shadow-card">
-                <img src
+                <img src={pixMulher.url} alt="Pessoa utilizando o Pix" width={314} height={217} className="h-auto w-[104px] shrink-0 bg-muted object-cover object-center" loading="e
